@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 const calloutStyles = {
-  idea: "border-indigo-500 bg-indigo-50 dark:bg-indigo-500/10",
-  analogy: "border-amber-500 bg-amber-50 dark:bg-amber-500/10",
-  warning: "border-rose-500 bg-rose-50 dark:bg-rose-500/10",
-  tip: "border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10",
+  idea: "border-indigo-400 bg-indigo-50/70",
+  analogy: "border-amber-400 bg-amber-50/70",
+  warning: "border-rose-400 bg-rose-50/70",
+  tip: "border-emerald-400 bg-emerald-50/70",
 };
 
 export function Callout({
@@ -18,7 +18,7 @@ export function Callout({
 }) {
   return (
     <div className={`not-prose my-6 rounded-r-lg border-l-4 px-5 py-4 text-[15px] leading-7 ${calloutStyles[kind]}`}>
-      {title && <p className="mb-1 font-semibold">{title}</p>}
+      {title && <p className="mb-1 font-semibold text-slate-900">{title}</p>}
       <div className="[&_p+p]:mt-2">{children}</div>
     </div>
   );
@@ -26,13 +26,18 @@ export function Callout({
 
 export function Code({ children, title }: { children: string; title?: string }) {
   return (
-    <figure className="not-prose my-6 overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800">
+    <figure className="not-prose my-6 overflow-hidden rounded-xl border border-slate-200 bg-slate-50/70 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       {title && (
-        <figcaption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2 font-mono text-xs text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900">
+        <figcaption className="flex items-center gap-2 border-b border-slate-200 bg-white px-4 py-2 font-mono text-xs text-slate-500">
+          <span aria-hidden className="flex gap-1">
+            <span className="h-2 w-2 rounded-full bg-slate-200" />
+            <span className="h-2 w-2 rounded-full bg-slate-200" />
+            <span className="h-2 w-2 rounded-full bg-slate-200" />
+          </span>
           {title}
         </figcaption>
       )}
-      <pre className="overflow-x-auto bg-zinc-950 p-4 text-[13px] leading-6 text-zinc-100">
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-slate-800">
         <code>{children.trim()}</code>
       </pre>
     </figure>

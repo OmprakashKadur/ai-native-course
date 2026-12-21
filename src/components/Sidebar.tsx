@@ -10,7 +10,7 @@ function StatusDot({ status, active }: { status: Lesson["status"]; active: boole
     return (
       <span
         aria-label="completed"
-        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-600 dark:text-emerald-400"
+        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-[11px] text-emerald-600"
       >
         ✓
       </span>
@@ -26,7 +26,7 @@ function StatusDot({ status, active }: { status: Lesson["status"]; active: boole
       />
     );
   }
-  return <span aria-label="upcoming" className="h-5 w-5 shrink-0 rounded-full border-2 border-zinc-300 dark:border-zinc-700" />;
+  return <span aria-label="upcoming" className="h-5 w-5 shrink-0 rounded-full border-2 border-slate-300" />;
 }
 
 export function SidebarNav() {
@@ -47,7 +47,7 @@ function NavList({ pathname }: { pathname: string }) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="rounded-md border border-zinc-200 px-3 py-2 text-left text-sm font-medium md:hidden dark:border-zinc-800"
+        className="rounded-md border border-slate-200 px-3 py-2 text-left text-sm font-medium md:hidden"
         aria-expanded={open}
       >
         {open ? "Hide contents ▲" : "Show contents ▼"}
@@ -56,7 +56,7 @@ function NavList({ pathname }: { pathname: string }) {
       <div className={`${open ? "flex" : "hidden"} flex-col gap-6 md:flex`}>
         {sections.map((section) => (
           <div key={section.title}>
-            <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="mb-2 px-2 font-mono text-[11px] font-medium uppercase tracking-widest text-slate-400">
               {section.title}
             </p>
             <ul className="flex flex-col gap-0.5">
@@ -67,7 +67,7 @@ function NavList({ pathname }: { pathname: string }) {
 
                 if (lesson.status === "upcoming") {
                   return (
-                    <li key={lesson.slug} className={`${base} cursor-default text-zinc-400 dark:text-zinc-600`}>
+                    <li key={lesson.slug} className={`${base} cursor-default text-slate-400`}>
                       <StatusDot status={lesson.status} active={false} />
                       <span>
                         <span className="tabular-nums">{lesson.number}.</span> {lesson.title}
@@ -84,8 +84,8 @@ function NavList({ pathname }: { pathname: string }) {
                       aria-current={active ? "page" : undefined}
                       className={`${base} ${
                         active
-                          ? "bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300"
-                          : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+                          ? "bg-indigo-50 font-medium text-indigo-700 ring-1 ring-indigo-100"
+                          : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
                       <StatusDot status={lesson.status} active={active} />

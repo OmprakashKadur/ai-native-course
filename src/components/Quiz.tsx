@@ -22,10 +22,10 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
         const choice = picked[qi];
         const locked = choice !== null;
         return (
-          <fieldset key={qi} className="rounded-xl border border-zinc-200 p-5 dark:border-zinc-800">
+          <fieldset key={qi} className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <legend className="sr-only">Question {qi + 1}</legend>
-            <p className="mb-4 font-medium">
-              <span className="mr-2 text-zinc-400 tabular-nums">Q{qi + 1}.</span>
+            <p className="mb-4 font-medium text-slate-900">
+              <span className="mr-2 text-slate-400 tabular-nums">Q{qi + 1}.</span>
               {q.question}
             </p>
             <div className="flex flex-col gap-2">
@@ -33,12 +33,12 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                 const isAnswer = oi === q.answer;
                 const isChoice = oi === choice;
                 let style =
-                  "border-zinc-200 hover:border-indigo-400 hover:bg-indigo-50/50 dark:border-zinc-800 dark:hover:bg-indigo-500/5";
+                  "border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/60";
                 if (locked && isAnswer)
-                  style = "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200";
+                  style = "border-emerald-500 bg-emerald-50 text-emerald-900";
                 else if (locked && isChoice)
-                  style = "border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-500/10 dark:text-rose-200";
-                else if (locked) style = "border-zinc-200 opacity-60 dark:border-zinc-800";
+                  style = "border-rose-500 bg-rose-50 text-rose-900";
+                else if (locked) style = "border-slate-200 opacity-60";
                 return (
                   <button
                     key={oi}
@@ -49,7 +49,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                       locked ? "cursor-default" : "cursor-pointer"
                     }`}
                   >
-                    <span className="mr-2 font-mono text-xs text-zinc-400">{String.fromCharCode(65 + oi)}</span>
+                    <span className="mr-2 font-mono text-xs text-slate-400">{String.fromCharCode(65 + oi)}</span>
                     {opt}
                   </button>
                 );
@@ -59,8 +59,8 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
               <p
                 className={`mt-4 rounded-lg px-4 py-3 text-sm ${
                   choice === q.answer
-                    ? "bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200"
-                    : "bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200"
+                    ? "bg-emerald-50 text-emerald-900"
+                    : "bg-amber-50 text-amber-900"
                 }`}
               >
                 <strong>{choice === q.answer ? "Correct. " : "Not quite. "}</strong>
@@ -71,7 +71,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
         );
       })}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-zinc-100 px-5 py-4 text-sm dark:bg-zinc-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm">
         <span>
           {finished ? (
             <>
@@ -90,7 +90,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
           <button
             type="button"
             onClick={() => setPicked(questions.map(() => null))}
-            className="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-white dark:border-zinc-700 dark:hover:bg-zinc-800"
+            className="rounded-md border border-slate-300 px-3 py-1.5 font-medium hover:bg-white"
           >
             Reset quiz
           </button>

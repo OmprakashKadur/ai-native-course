@@ -37,29 +37,38 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
 
   return (
     <>
-      <p className="mb-3 text-sm font-medium text-indigo-600 dark:text-indigo-400">
-        Lesson {lesson.number}
+      <p className="mb-3 font-mono text-xs font-medium tracking-widest text-indigo-600 uppercase">
+        Lesson {String(lesson.number).padStart(2, "0")}
       </p>
       <article className="prose">
         <Content />
       </article>
 
-      <nav className="mt-16 flex justify-between gap-4 border-t border-zinc-200 pt-6 text-sm dark:border-zinc-800">
+      <nav className="mt-16 grid grid-cols-2 gap-4 text-sm">
         {prev ? (
-          <Link href={`/lessons/${prev.slug}`} className="hover:text-indigo-600">
-            ← {prev.number}. {prev.title}
+          <Link
+            href={`/lessons/${prev.slug}`}
+            className="rounded-xl border border-slate-200 bg-white p-4 transition-colors hover:border-indigo-300"
+          >
+            <span className="block font-mono text-xs text-slate-400">← Previous</span>
+            <span className="font-medium text-slate-900">{prev.title}</span>
           </Link>
         ) : (
           <span />
         )}
         {next &&
           (next.status === "upcoming" ? (
-            <span className="text-right text-zinc-400">
-              Next up: {next.number}. {next.title}
+            <span className="rounded-xl border border-dashed border-slate-200 p-4 text-right text-slate-400">
+              <span className="block font-mono text-xs">Coming next</span>
+              {next.title}
             </span>
           ) : (
-            <Link href={`/lessons/${next.slug}`} className="text-right hover:text-indigo-600">
-              {next.number}. {next.title} →
+            <Link
+              href={`/lessons/${next.slug}`}
+              className="rounded-xl border border-slate-200 bg-white p-4 text-right transition-colors hover:border-indigo-300"
+            >
+              <span className="block font-mono text-xs text-slate-400">Next →</span>
+              <span className="font-medium text-slate-900">{next.title}</span>
             </Link>
           ))}
       </nav>
@@ -70,14 +79,14 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
 function LessonSkeleton() {
   return (
     <div aria-hidden className="animate-pulse">
-      <div className="mb-4 h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
-      <div className="mb-8 h-9 w-2/3 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mb-4 h-4 w-20 rounded bg-slate-200" />
+      <div className="mb-8 h-9 w-2/3 rounded bg-slate-200" />
       <div className="space-y-3">
-        <div className="h-4 rounded bg-zinc-100 dark:bg-zinc-900" />
-        <div className="h-4 rounded bg-zinc-100 dark:bg-zinc-900" />
-        <div className="h-4 w-5/6 rounded bg-zinc-100 dark:bg-zinc-900" />
+        <div className="h-4 rounded bg-slate-100" />
+        <div className="h-4 rounded bg-slate-100" />
+        <div className="h-4 w-5/6 rounded bg-slate-100" />
       </div>
-      <div className="mt-8 h-28 rounded-lg bg-zinc-100 dark:bg-zinc-900" />
+      <div className="mt-8 h-28 rounded-lg bg-slate-100" />
     </div>
   );
 }
