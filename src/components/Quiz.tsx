@@ -33,7 +33,7 @@ export function Quiz({ questions }: { questions: QuizQuestion[] }) {
                 const isAnswer = oi === q.answer;
                 const isChoice = oi === choice;
                 let style =
-                  "border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/60";
+                  "border-slate-200 bg-white hover:border-accent-300 hover:bg-accent-50/60";
                 if (locked && isAnswer)
                   style = "border-emerald-500 bg-emerald-50 text-emerald-900";
                 else if (locked && isChoice)

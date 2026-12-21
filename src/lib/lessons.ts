@@ -10,6 +10,13 @@ export const PUBLISHED = new Set(["ai-ml-dl-genai", "neural-networks", "training
 
 export type Level = "Basic" | "Intermediate" | "Advanced" | "Any time";
 
+export const levelColor: Record<Level, string> = {
+  Basic: "bg-emerald-500",
+  Intermediate: "bg-sky-500",
+  Advanced: "bg-fuchsia-500",
+  "Any time": "bg-amber-500",
+};
+
 export type Lesson = {
   number: number;
   level: Level;

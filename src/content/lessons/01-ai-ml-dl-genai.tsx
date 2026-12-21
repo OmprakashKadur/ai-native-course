@@ -96,7 +96,7 @@ export default function Lesson01() {
       </Callout>
 
       <div className="not-prose my-8 flex justify-center">
-        <div className="w-full max-w-md rounded-[2rem] border-2 border-indigo-300 bg-indigo-50/60 p-4">
+        <div className="w-full max-w-md rounded-[2rem] border-2 border-accent-300 bg-accent-50/60 p-4">
           <p className="mb-3 text-center text-sm font-semibold">Artificial Intelligence</p>
           <div className="rounded-[1.6rem] border-2 border-sky-300 bg-sky-50/70 p-4">
             <p className="mb-3 text-center text-sm font-semibold">Machine Learning</p>

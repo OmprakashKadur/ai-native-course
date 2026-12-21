@@ -27,7 +27,7 @@ export function ReadToggle({ slug }: { slug: string }) {
       className={`inline-flex cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors select-none ${
         checked
           ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-          : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300"
+          : "border-slate-200 bg-white text-slate-700 hover:border-accent-300"
       }`}
     >
       <input
