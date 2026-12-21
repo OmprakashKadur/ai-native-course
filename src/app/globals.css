@@ -1,40 +1,11 @@
 @import "tailwindcss";
 
-/* Light-only theme. Colours come from the theme tokens below. */
+/* Light-only "notebook" theme: warm paper, ink, orange + teal accents. */
 :root {
   color-scheme: light;
 }
 
-:root, [data-theme="lab"] {
-  --bg: #fbfaff;
-  --surface: #ffffff;
-  --sidebar: #f6f4ff;
-  --code-bg: #faf8ff;
-  --a-2: #06b6d4;
-  --display: var(--font-space-grotesk);
-  --hero: radial-gradient(60rem 22rem at 10% -10%, color-mix(in oklab, var(--a-200) 55%, transparent), transparent 70%), radial-gradient(40rem 18rem at 95% 0%, color-mix(in oklab, #a5f3fc 50%, transparent), transparent 70%), linear-gradient(to right, color-mix(in oklab, var(--a-200) 35%, transparent) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(to bottom, color-mix(in oklab, var(--a-200) 35%, transparent) 1px, transparent 1px) 0 0 / 28px 28px;
-  --n-50: #f8fafc;
-  --n-100: #f1f5f9;
-  --n-200: #e2e8f0;
-  --n-300: #cbd5e1;
-  --n-400: #94a3b8;
-  --n-500: #64748b;
-  --n-600: #475569;
-  --n-700: #334155;
-  --n-800: #1e293b;
-  --n-900: #0f172a;
-  --n-950: #020617;
-  --a-50: #f5f3ff;
-  --a-100: #ede9fe;
-  --a-200: #ddd6fe;
-  --a-300: #c4b5fd;
-  --a-400: #a78bfa;
-  --a-500: #8b5cf6;
-  --a-600: #7c3aed;
-  --a-700: #6d28d9;
-}
-
-[data-theme="notebook"] {
+:root {
   --bg: #fbf7ef;
   --surface: #fffdf8;
   --sidebar: #f4eee2;
@@ -61,35 +32,6 @@
   --a-500: #ea6118;
   --a-600: #c94c0c;
   --a-700: #9e3b0b;
-}
-
-[data-theme="ocean"] {
-  --bg: #f7fcfc;
-  --surface: #ffffff;
-  --sidebar: #eefaf9;
-  --code-bg: #f5fdfd;
-  --a-2: #84cc16;
-  --display: var(--font-bricolage);
-  --hero: radial-gradient(55rem 22rem at 5% -10%, color-mix(in oklab, var(--a-200) 65%, transparent), transparent 70%), radial-gradient(40rem 18rem at 100% 0%, color-mix(in oklab, #d9f99d 60%, transparent), transparent 70%);
-  --n-50: #f8fafc;
-  --n-100: #f1f5f9;
-  --n-200: #e2e8f0;
-  --n-300: #cbd5e1;
-  --n-400: #94a3b8;
-  --n-500: #64748b;
-  --n-600: #475569;
-  --n-700: #334155;
-  --n-800: #1e293b;
-  --n-900: #0f172a;
-  --n-950: #020617;
-  --a-50: #ecfeff;
-  --a-100: #cffafe;
-  --a-200: #a5f3fc;
-  --a-300: #67e8f9;
-  --a-400: #22d3ee;
-  --a-500: #06b6d4;
-  --a-600: #0891b2;
-  --a-700: #0e7490;
 }
 
 @theme inline {
