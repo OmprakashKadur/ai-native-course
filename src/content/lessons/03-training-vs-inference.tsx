@@ -201,12 +201,12 @@ export default function Lesson03() {
         <li>
           <strong>Training</strong> happens at the AI lab, before release. The model reads a huge amount of text and its
           billions of weights are adjusted to get better at predicting the next token. Then it’s further trained to be a
-          helpful assistant (Lesson 9). The result is a fixed set of weights, released as a model version.
+          helpful assistant (Lessons 12 and 13). The result is a fixed set of weights, released as a model version.
         </li>
         <li>
           <strong>Inference</strong> is every time you send a message. Your text goes through the frozen network to
           produce one token, that token is appended, and the forward pass runs again, token by token, until the answer is
-          done (Lesson 8).
+          done (Lesson 7).
         </li>
         <li>
           <strong>Open-weights models</strong> (the kind you can download and run with tools like Ollama or LM Studio) are

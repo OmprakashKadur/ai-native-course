@@ -197,8 +197,8 @@ export default function Lesson01() {
       </table>
       <p>
         Large language models (LLMs) such as ChatGPT, Claude and Gemini are generative AI. Under the hood they keep
-        predicting <em>the next piece of text</em>, one token at a time (Lesson 8), using a very large deep neural network
-        (a transformer, Lesson 7).
+        predicting <em>the next piece of text</em>, one token at a time (Lesson 7), using a very large deep neural network
+        (a transformer, Lesson 10).
       </p>
 
       <SectionHeading id="compare">All four side by side</SectionHeading>
