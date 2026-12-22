@@ -6,7 +6,7 @@
 // Read / unread progress is NOT stored here: each visitor's own checkmarks
 // live in their browser's localStorage (see src/lib/progress.ts).
 
-export const PUBLISHED = new Set(["ai-ml-dl-genai", "neural-networks", "training-vs-inference"]);
+export const PUBLISHED = new Set(["ai-ml-dl-genai", "neural-networks", "training-vs-inference", "loss-and-gradient-descent"]);
 
 export type Level = "Basic" | "Intermediate" | "Advanced" | "Any time";
 
