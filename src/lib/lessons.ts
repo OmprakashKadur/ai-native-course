@@ -1,10 +1,15 @@
-// The full course roadmap. Order here = order in the sidebar.
+// The full course roadmap, split into tracks. Order here = order in the sidebar.
+// The AI engineering track is listed below; the other skill tracks (Python,
+// Backend, Frontend, Databases, DevOps, Security, System design, Career) are in
+// src/lib/tracks-data.ts.
 // To publish a concept: write its content in src/content/lessons/, register it in
 // src/content/lessons/index.ts, and add its slug to PUBLISHED below.
 // Every other concept shows a "coming soon" page.
 //
 // Read / unread progress is NOT stored here: each visitor's own checkmarks
 // live in their browser's localStorage (see src/lib/progress.ts).
+
+import { otherTracks } from "./tracks-data";
 
 export const PUBLISHED = new Set(["ai-ml-dl-genai", "neural-networks", "training-vs-inference", "loss-and-gradient-descent"]);
 
@@ -18,6 +23,7 @@ export const levelColor: Record<Level, string> = {
 };
 
 export type Lesson = {
+  track: string;
   number: number;
   level: Level;
   module: string;
@@ -28,10 +34,10 @@ export type Lesson = {
 };
 
 function l(number: number, level: Level, module: string, title: string, slug: string, summary: string): Lesson {
-  return { number, level, module, title, slug, summary, published: PUBLISHED.has(slug) };
+  return { track: "ai", number, level, module, title, slug, summary, published: PUBLISHED.has(slug) };
 }
 
-export const allLessons: Lesson[] = [
+const aiLessons: Lesson[] = [
   l(1, "Basic", "AI foundations", "AI vs ML vs Deep learning vs GenAI", "ai-ml-dl-genai", "How these fields nest inside each other and what each one does"),
   l(2, "Basic", "AI foundations", "Neural networks", "neural-networks", "Neurons, weights and layers, and how a network turns inputs into outputs"),
   l(3, "Basic", "AI foundations", "Training vs inference", "training-vs-inference", "Learning the weights vs using the trained model to answer"),
@@ -125,23 +131,85 @@ export const allLessons: Lesson[] = [
 export type ModuleGroup = { name: string; lessons: Lesson[] };
 export type LevelGroup = { level: Level; modules: ModuleGroup[] };
 
+export type Track = {
+  id: string;
+  name: string;
+  short: string;
+  icon: string;
+  tagline: string;
+  lessons: Lesson[];
+  levels: LevelGroup[];
+};
+
 // Level -> module -> lessons, keeping roadmap order.
-export const levels: LevelGroup[] = allLessons.reduce<LevelGroup[]>((acc, lesson) => {
-  let level = acc.find((g) => g.level === lesson.level);
-  if (!level) acc.push((level = { level: lesson.level, modules: [] }));
-  let mod = level.modules.find((m) => m.name === lesson.module);
-  if (!mod) level.modules.push((mod = { name: lesson.module, lessons: [] }));
-  mod.lessons.push(lesson);
-  return acc;
-}, []);
+function groupByLevel(lessons: Lesson[]): LevelGroup[] {
+  return lessons.reduce<LevelGroup[]>((acc, lesson) => {
+    let level = acc.find((g) => g.level === lesson.level);
+    if (!level) acc.push((level = { level: lesson.level, modules: [] }));
+    let mod = level.modules.find((m) => m.name === lesson.module);
+    if (!mod) level.modules.push((mod = { name: lesson.module, lessons: [] }));
+    mod.lessons.push(lesson);
+    return acc;
+  }, []);
+}
+
+function kebab(title: string) {
+  return title
+    .toLowerCase()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function makeTrack(t: Omit<Track, "levels">): Track {
+  return { ...t, levels: groupByLevel(t.lessons) };
+}
+
+export const tracks: Track[] = [
+  makeTrack({
+    id: "ai",
+    name: "AI engineering",
+    short: "AI",
+    icon: "🤖",
+    tagline: "From what a neural network is to building, evaluating and shipping LLM apps and agents",
+    lessons: aiLessons,
+  }),
+  ...otherTracks.map(({ topics, ...spec }) =>
+    makeTrack({
+      ...spec,
+      lessons: topics.map(([level, module, title, summary], i) => {
+        const slug = kebab(title);
+        return { track: spec.id, number: i + 1, level, module, title, slug, summary, published: PUBLISHED.has(slug) };
+      }),
+    }),
+  ),
+];
+
+export const allLessons: Lesson[] = tracks.flatMap((t) => t.lessons);
+
+// Every lesson lives at /lessons/<slug>, so slugs must be unique across tracks.
+{
+  const seen = new Set<string>();
+  for (const lesson of allLessons) {
+    if (seen.has(lesson.slug)) throw new Error(`Duplicate lesson slug: ${lesson.slug}`);
+    seen.add(lesson.slug);
+  }
+}
 
 export const publishedLessons = allLessons.filter((l) => l.published);
+
+export function getTrack(id: string) {
+  return tracks.find((t) => t.id === id) ?? tracks[0];
+}
 
 export function getLesson(slug: string) {
   return allLessons.find((l) => l.slug === slug);
 }
 
+// Previous / next stay inside the lesson's own track.
 export function getNeighbours(slug: string) {
-  const i = allLessons.findIndex((l) => l.slug === slug);
-  return { prev: allLessons[i - 1], next: allLessons[i + 1] };
+  const lesson = getLesson(slug);
+  const list = lesson ? getTrack(lesson.track).lessons : [];
+  const i = list.findIndex((l) => l.slug === slug);
+  return { prev: list[i - 1], next: list[i + 1] };
 }

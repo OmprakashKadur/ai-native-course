@@ -23,7 +23,8 @@ export const metadata: Metadata = {
     default: "AI Native Course",
     template: "%s · AI Native Course",
   },
-  description: "Learn AI fundamentals from basic to advanced, one concept at a time, by building.",
+  description:
+    "Learn AI engineering from basic to advanced, one concept at a time, by building, plus the Python, backend, frontend, database, DevOps and security skills AI jobs ask for.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

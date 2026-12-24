@@ -22,7 +22,10 @@ python3 03_training_vs_inference.py
 
 ## Add a lesson
 
-All 88 concepts are listed in `src/lib/lessons.ts` (unwritten ones show a "coming soon" page).
+Topics are grouped into tracks, shown as tabs in the sidebar. The 88-concept AI engineering track is listed in
+`src/lib/lessons.ts`. The other skill tracks (Python, Backend & APIs, Frontend, Databases, DevOps & cloud, Security,
+System design, Career & interviews) are in `src/lib/tracks-data.ts`; their slugs are the topic titles in kebab-case.
+Unwritten topics show a "coming soon" page. Every slug must be unique across all tracks (the build fails otherwise).
 
 1. Write the page in `src/content/lessons/NN-slug.tsx` (copy an existing lesson for the layout and quiz).
 2. Register it in `src/content/lessons/index.ts`.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ReadCheckbox, ReadProgress } from "@/components/ReadToggle";
-import { allLessons, levelColor, levels, type ModuleGroup } from "@/lib/lessons";
+import { allLessons, getTrack, levelColor, tracks, type Lesson, type ModuleGroup } from "@/lib/lessons";
 import { useReadProgress } from "@/lib/progress";
 
 
@@ -21,34 +21,42 @@ export function SidebarNavFallback() {
 function NavList({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  // A track the visitor picked, remembered only for the page they picked it on.
+  const [picked, setPicked] = useState<{ id: string; path: string } | null>(null);
+  const pathTrack = allLessons.find((l) => pathname === `/lessons/${l.slug}`)?.track;
+  const activeId = picked && picked.path === pathname ? picked.id : (pathTrack ?? picked?.id ?? "ai");
+  const track = getTrack(activeId);
   const q = query.trim().toLowerCase();
-  const filtered = levels
-    .map((level) => ({
-      ...level,
-      modules: level.modules
-        .map((m) => ({
-          ...m,
-          lessons: q
-            ? m.lessons.filter((l) => `${l.title} ${l.summary} ${m.name}`.toLowerCase().includes(q))
-            : m.lessons,
-        }))
+  const matches = (l: Lesson, mod: string, trackName: string) =>
+    `${l.title} ${l.summary} ${mod} ${trackName}`.toLowerCase().includes(q);
+
+  // While searching, look through every track; otherwise show the chosen one.
+  const results = tracks
+    .map((t) => ({
+      track: t,
+      modules: t.levels
+        .flatMap((lv) => lv.modules)
+        .map((m) => ({ ...m, lessons: m.lessons.filter((l) => matches(l, m.name, t.name)) }))
         .filter((m) => m.lessons.length > 0),
     }))
-    .filter((level) => level.modules.length > 0);
+    .filter((r) => r.modules.length > 0);
+  // When the current page isn't in this track, open its first module with a written
+  // lesson (or simply its first module) so the list never looks empty.
+  const trackModules = track.levels.flatMap((lv) => lv.modules);
+  const firstModule =
+    pathTrack === track.id
+      ? null
+      : (trackModules.find((m) => m.lessons.some((l) => l.published)) ?? trackModules[0])?.name;
 
   return (
     <nav aria-label="Course contents" className="flex flex-col gap-4">
-      <div className="px-1">
-        <ReadProgress total={allLessons.length} compact />
-      </div>
-
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm font-medium md:hidden"
         aria-expanded={open}
       >
-        {open ? "Hide contents ▲" : "Show all 88 concepts ▼"}
+        {open ? "Hide contents ▲" : `Show contents (${allLessons.length} topics) ▼`}
       </button>
 
       <div className={`${open ? "flex" : "hidden"} flex-col gap-5 md:flex`}>
@@ -60,32 +68,95 @@ function NavList({ pathname }: { pathname: string }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search concepts…"
-            aria-label="Search concepts"
+            placeholder="Search all tracks…"
+            aria-label="Search all tracks"
             className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-accent-300 focus:bg-white focus:ring-2 focus:ring-accent-100"
           />
         </div>
 
-        {filtered.map((level) => (
-          <section key={level.level}>
-            <p className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
-              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[level.level]}`} />
-              {level.level}
-            </p>
-            <div className="flex flex-col gap-0.5">
-              {level.modules.map((mod) => (
-                <Module
-                  key={mod.name}
-                  mod={mod}
-                  pathname={pathname}
-                  forceOpen={q.length > 0}
-                  onNavigate={() => setOpen(false)}
-                />
-              ))}
+        {q ? (
+          <>
+            {results.map(({ track: t, modules }) => (
+              <section key={t.id}>
+                <p className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
+                  <span aria-hidden>{t.icon}</span>
+                  {t.name}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {modules.map((mod) => (
+                    <Module key={mod.name} mod={mod} pathname={pathname} forceOpen onNavigate={() => setOpen(false)} />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {results.length === 0 && <p className="px-2 text-sm text-slate-400">No topics match “{query}”.</p>}
+          </>
+        ) : (
+          <>
+            <div>
+              <p className="mb-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
+                Tracks
+              </p>
+              <div role="tablist" aria-label="Tracks" className="grid grid-cols-3 gap-1.5">
+                {tracks.map((t) => {
+                  const selected = t.id === track.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      title={t.name}
+                      onClick={() => setPicked({ id: t.id, path: pathname })}
+                      className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 text-center text-[11.5px] leading-tight transition-colors ${
+                        selected
+                          ? "border-accent-300 bg-accent-50 font-semibold text-accent-700 shadow-sm"
+                          : "border-slate-200 bg-white/60 text-slate-600 hover:border-slate-300 hover:bg-white"
+                      }`}
+                    >
+                      <span aria-hidden className="text-base">
+                        {t.icon}
+                      </span>
+                      {t.short}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </section>
-        ))}
-        {filtered.length === 0 && <p className="px-2 text-sm text-slate-400">No concepts match “{query}”.</p>}
+
+            <div className="rounded-xl border border-slate-200 bg-white/70 px-3 py-3">
+              <p className="font-display text-[15px] font-bold text-slate-900">
+                <span aria-hidden className="mr-1.5">
+                  {track.icon}
+                </span>
+                {track.name}
+              </p>
+              <p className="mt-0.5 mb-2.5 text-xs leading-5 text-slate-500">{track.tagline}</p>
+              <ReadProgress slugs={track.lessons.map((l) => l.slug)} compact label="Progress" />
+            </div>
+
+            {track.levels.map((level) => (
+              <section key={`${track.id}-${level.level}`}>
+                <p className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
+                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[level.level]}`} />
+                  {level.level}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {level.modules.map((mod) => (
+                    <Module
+                      key={`${track.id}-${mod.name}`}
+                      mod={mod}
+                      pathname={pathname}
+                      forceOpen={false}
+                      defaultOpen={mod.name === firstModule}
+                      onNavigate={() => setOpen(false)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
       </div>
     </nav>
   );
@@ -95,11 +166,13 @@ function Module({
   mod,
   pathname,
   forceOpen,
+  defaultOpen = false,
   onNavigate,
 }: {
   mod: ModuleGroup;
   pathname: string;
   forceOpen: boolean;
+  defaultOpen?: boolean;
   onNavigate: () => void;
 }) {
   const containsActive = mod.lessons.some((l) => pathname === `/lessons/${l.slug}`);
@@ -107,7 +180,8 @@ function Module({
   // null = follow the default; true/false = the visitor toggled it.
   const [toggled, setToggled] = useState<boolean | null>(null);
   const expanded =
-    forceOpen || (toggled ?? (containsActive || ((pathname === "/" || pathname === "") && hasPublished)));
+    forceOpen ||
+    (toggled ?? (containsActive || defaultOpen || ((pathname === "/" || pathname === "") && hasPublished)));
   const { readSlugs } = useReadProgress();
   const readCount = mod.lessons.filter((l) => readSlugs.includes(l.slug)).length;
   const complete = readCount === mod.lessons.length;

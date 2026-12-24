@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { OnThisPage, ScrollProgress } from "@/components/OnThisPage";
 import { ReadToggle } from "@/components/ReadToggle";
 import { lessonContent } from "@/content/lessons";
-import { allLessons, getLesson, levelColor, getNeighbours, type Lesson as LessonInfo } from "@/lib/lessons";
+import { allLessons, getLesson, getNeighbours, getTrack, levelColor, type Lesson as LessonInfo } from "@/lib/lessons";
 
 export function generateStaticParams() {
   return allLessons.map((l) => ({ slug: l.slug }));
@@ -14,7 +14,9 @@ export function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/lessons/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const lesson = getLesson(slug);
-  return lesson ? { title: `${lesson.number}. ${lesson.title}`, description: lesson.summary } : {};
+  if (!lesson) return {};
+  const track = getTrack(lesson.track);
+  return { title: `${lesson.title} · ${track.name}`, description: lesson.summary };
 }
 
 // The page itself doesn't read the URL. Only <Lesson> does, inside Suspense, so
@@ -34,6 +36,7 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
   const lesson = getLesson(slug);
   if (!lesson) notFound();
   const Content = lesson.published ? lessonContent[slug] : undefined;
+  const track = getTrack(lesson.track);
 
   return (
     <div data-lesson className="flex gap-12">
@@ -49,9 +52,12 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
             </span>
             <div className="flex flex-col gap-1.5 pb-1 text-xs">
               <span className="font-mono font-medium tracking-widest text-accent-700 uppercase">
-                Lesson {lesson.number} of {allLessons.length}
+                {track.name} · Lesson {lesson.number} of {track.lessons.length}
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
+                  <span aria-hidden>{track.icon}</span> {track.short}
+                </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
                   <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[lesson.level]}`} />
                   {lesson.level}
