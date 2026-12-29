@@ -31,6 +31,8 @@ Unwritten topics show a "coming soon" page. Every slug must be unique across all
 2. Register it in `src/content/lessons/index.ts`.
 3. Add its slug to `PUBLISHED` in `src/lib/lessons.ts`.
 4. Add its exercise as `exercises/NN_slug.py`.
+5. Optional: add an animated walkthrough in `src/content/walkthroughs/NN-slug.tsx` (scenes + an SVG stage, using
+   `src/components/ScenePlayer.tsx` and `src/components/stage.tsx`) and register it in `src/content/walkthroughs/index.ts`.
 
 ## Read / unread progress
 

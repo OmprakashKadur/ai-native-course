@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { OnThisPage, ScrollProgress } from "@/components/OnThisPage";
 import { ReadToggle } from "@/components/ReadToggle";
 import { lessonContent } from "@/content/lessons";
+import { walkthroughs } from "@/content/walkthroughs";
 import { allLessons, getLesson, getNeighbours, getTrack, levelColor, type Lesson as LessonInfo } from "@/lib/lessons";
 
 export function generateStaticParams() {
@@ -16,7 +17,10 @@ export async function generateMetadata(props: PageProps<"/lessons/[slug]">): Pro
   const lesson = getLesson(slug);
   if (!lesson) return {};
   const track = getTrack(lesson.track);
-  return { title: `${lesson.title} · ${track.name}`, description: lesson.summary };
+  return {
+    title: `${lesson.title} · ${track.name}`,
+    description: lesson.summary,
+  };
 }
 
 // The page itself doesn't read the URL. Only <Lesson> does, inside Suspense, so
@@ -37,69 +41,81 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
   if (!lesson) notFound();
   const Content = lesson.published ? lessonContent[slug] : undefined;
   const track = getTrack(lesson.track);
+  const Walkthrough = Content ? walkthroughs[slug] : undefined;
 
   return (
-    <div data-lesson className="flex gap-12">
+    <div data-lesson>
       <ScrollProgress />
-      <div className="min-w-0 max-w-[46rem] flex-1">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div className="flex items-end gap-4">
-            <span
-              aria-hidden
-              className="bg-gradient-to-br from-accent-500 to-accent2 bg-clip-text font-display text-6xl leading-none font-bold tracking-tighter text-transparent"
-            >
-              {String(lesson.number).padStart(2, "0")}
+      <div className="mb-6 flex max-w-[46rem] flex-wrap items-end justify-between gap-4">
+        <div className="flex items-end gap-4">
+          <span
+            aria-hidden
+            className="bg-gradient-to-br from-accent-500 to-accent2 bg-clip-text font-display text-6xl leading-none font-bold tracking-tighter text-transparent"
+          >
+            {String(lesson.number).padStart(2, "0")}
+          </span>
+          <div className="flex flex-col gap-1.5 pb-1 text-xs">
+            <span className="font-mono font-medium tracking-widest text-accent-700 uppercase">
+              {track.name} · Lesson {lesson.number} of {track.lessons.length}
             </span>
-            <div className="flex flex-col gap-1.5 pb-1 text-xs">
-              <span className="font-mono font-medium tracking-widest text-accent-700 uppercase">
-                {track.name} · Lesson {lesson.number} of {track.lessons.length}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
+                <span aria-hidden>{track.icon}</span> {track.short}
               </span>
-              <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
+                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[lesson.level]}`} />
+                {lesson.level}
+              </span>
+              <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
+                {lesson.module}
+              </span>
+              {lesson.published && (
                 <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
-                  <span aria-hidden>{track.icon}</span> {track.short}
+                  🧪 Exercise · ✅ Quiz
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
-                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[lesson.level]}`} />
-                  {lesson.level}
-                </span>
-                <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
-                  {lesson.module}
-                </span>
-                {lesson.published && (
-                  <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
-                    🧪 Exercise · ✅ Quiz
-                  </span>
-                )}
-              </div>
+              )}
             </div>
           </div>
-          <ReadToggle slug={lesson.slug} />
         </div>
-
-        {Content ? (
-          <article className="prose">
-            <Content />
-          </article>
-        ) : (
-          <ComingSoon lesson={lesson} />
-        )}
-
-        {Content && (
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
-            <p className="text-sm text-slate-600">Finished the lesson and the quiz?</p>
-            <ReadToggle slug={lesson.slug} />
-          </div>
-        )}
-
-        <PrevNext slug={slug} />
+        <ReadToggle slug={lesson.slug} />
       </div>
-      {Content && (
-        <aside className="hidden w-56 shrink-0 xl:block">
-          <div className="sticky top-10">
-            <OnThisPage key={slug} />
-          </div>
-        </aside>
+
+      {Walkthrough && (
+        <div className="max-w-[74rem]">
+          <p className="font-mono text-[11px] font-medium tracking-widest text-accent-700 uppercase">
+            ▶ Animated walkthrough
+          </p>
+          <Walkthrough />
+        </div>
       )}
+
+      <div className="flex gap-12">
+        <div className="min-w-0 max-w-[46rem] flex-1">
+          {Content ? (
+            <article className="prose">
+              <Content />
+            </article>
+          ) : (
+            <ComingSoon lesson={lesson} />
+          )}
+
+          {Content && (
+            <div className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-5 py-4">
+              <p className="text-sm text-slate-600">Finished the lesson and the quiz?</p>
+              <ReadToggle slug={lesson.slug} />
+            </div>
+          )}
+
+          <PrevNext slug={slug} />
+        </div>
+        {Content && (
+          <aside className="hidden w-56 shrink-0 xl:block">
+            <div className="sticky top-10">
+              <OnThisPage key={slug} />
+            </div>
+          </aside>
+        )}
+      </div>
     </div>
   );
 }
