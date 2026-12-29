@@ -126,6 +126,15 @@ class Narrator {
     this.source = null;
   }
 
+  /** Freeze the voice mid-sentence; resume() carries on from the same spot. */
+  pause() {
+    if (this.ctx && this.ctx.state === "running") void this.ctx.suspend();
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === "suspended") void this.ctx.resume();
+  }
+
   /** Speak text sentence by sentence. Resolves when finished, or as soon as stop() is called. */
   async speak(text: string, voice: string) {
     this.stop();

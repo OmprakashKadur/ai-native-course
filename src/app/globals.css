@@ -274,3 +274,8 @@ body {
     stroke-dashoffset: 0;
   }
 }
+
+/* Paused walkthrough: freeze every looping animation on the stage. */
+.stage[data-paused] * {
+  animation-play-state: paused !important;
+}

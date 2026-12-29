@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { AI_VOICES, getNarrator, useNarratorState, type VoiceChoice } from "@/lib/narrator";
 
 // An animated, step-by-step walkthrough shown at the top of a lesson.
@@ -61,67 +61,87 @@ export function ScenePlayer({
 }) {
   const [index, setIndex] = useState(0);
   const [tick, setTick] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  // idle: the scene animates (and is read aloud if the voice is on), nothing advances.
+  // playing: "Play all", scenes advance by themselves. paused: everything is frozen.
+  const [mode, setMode] = useState<"idle" | "playing" | "paused">("idle");
+  const [replay, setReplay] = useState(0);
+  // Which narration (scene + settings) has finished being read aloud.
+  const [doneKey, setDoneKey] = useState<string | null>(null);
   const [voice, setVoice] = useState(false);
   const [voiceChoice, setVoiceChoice] = useState<VoiceChoice>("F1");
   const narr = useNarratorState();
   const useAi = voice && voiceChoice !== "browser" && narr.status !== "error";
   const [captions, setCaptions] = useState(true);
   const reduced = useReducedMotion();
-  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scene = scenes[index];
   const last = scenes.length - 1;
+  const narrationKey = `${index}|${replay}|${voice}|${voiceChoice}|${useAi}`;
+  const narrationDone = doneKey === narrationKey;
+  const playing = mode === "playing";
+  const paused = mode === "paused";
+
+  const pauseAudio = () => {
+    getNarrator().pause();
+    window.speechSynthesis?.pause();
+  };
+  const resumeAudio = () => {
+    getNarrator().resume();
+    window.speechSynthesis?.resume();
+  };
 
   const go = useCallback(
     (i: number) => {
       setIndex(Math.max(0, Math.min(last, i)));
       setTick(0);
+      // Moving by hand while paused un-freezes the player, so the new scene plays.
+      setMode((m) => (m === "paused" ? "idle" : m));
     },
     [last],
   );
 
-  // The animation clock for the current scene.
+  // The clock for the current scene. It stops while paused.
   useEffect(() => {
-    if (reduced) return;
+    if (paused) return;
     const id = setInterval(() => setTick((t) => t + 1), TICK_MS);
     return () => clearInterval(id);
-  }, [index, reduced]);
+  }, [index, paused]);
 
-  // Narration and guided (auto-advance) mode.
+  // Narration: starts when the scene (or voice) changes, never when you pause or resume.
   useEffect(() => {
     let cancelled = false;
-    if (advanceTimer.current) clearTimeout(advanceTimer.current);
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     synth?.cancel();
     getNarrator().stop();
-    const next = () => {
-      if (cancelled || !playing) return;
-      if (index < last) advanceTimer.current = setTimeout(() => go(index + 1), 900);
-      else setPlaying(false);
+    getNarrator().resume();
+    const done = () => {
+      if (!cancelled) setDoneKey(narrationKey);
     };
     if (voice && useAi) {
       // Hugging Face voice, generated in the browser. If it fails, the error state
       // switches useAi off and this effect re-runs with the browser voice.
       getNarrator()
         .speak(scene.narration, voiceChoice)
-        .then(next)
+        .then(done)
         .catch(() => {});
     } else if (voice && synth) {
       const u = new SpeechSynthesisUtterance(scene.narration);
-      u.onend = next;
+      u.onend = done;
       synth.speak(u);
-    } else if (playing) {
-      const words = scene.narration.split(/\s+/).length;
-      advanceTimer.current = setTimeout(
-        () => (index < last ? go(index + 1) : setPlaying(false)),
-        Math.max(6000, words * 380),
-      );
     }
     return () => {
       cancelled = true;
-      if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
-  }, [index, playing, voice, useAi, voiceChoice, scene.narration, last, go]);
+  }, [narrationKey, voice, useAi, voiceChoice, scene.narration]);
+
+  // "Play all": move on when the narration has finished (voice on) or after a reading
+  // time based on the clock (voice off). The clock is frozen while paused, so this waits too.
+  const readMs = Math.max(6000, scene.narration.split(/\s+/).length * 380);
+  const sceneDone = voice ? narrationDone : tick * TICK_MS >= readMs;
+  useEffect(() => {
+    if (!playing || !sceneDone) return;
+    const id = setTimeout(() => (index < last ? go(index + 1) : setMode("idle")), voice ? 900 : 0);
+    return () => clearTimeout(id);
+  }, [playing, sceneDone, index, last, go, voice]);
 
   useEffect(
     () => () => {
@@ -131,6 +151,26 @@ export function ScenePlayer({
     [],
   );
 
+  const togglePlay = () => {
+    if (mode === "playing") {
+      setMode("paused");
+      pauseAudio();
+    } else if (mode === "paused") {
+      setMode("playing");
+      resumeAudio();
+    } else {
+      // Start "Play all". At the end, start again from the first scene.
+      if (index === last && sceneDone) go(0);
+      setMode("playing");
+    }
+  };
+
+  const replayScene = () => {
+    setTick(0);
+    setReplay((r) => r + 1);
+    if (paused) setMode("idle");
+  };
+
   const toggleVoice = () => {
     const on = !voice;
     if (on && voiceChoice !== "browser") getNarrator().unlock();
@@ -138,11 +178,12 @@ export function ScenePlayer({
   };
 
   const onKey = (e: React.KeyboardEvent) => {
+    if (e.target instanceof HTMLSelectElement) return;
     if (e.key === "ArrowRight") go(index + 1);
     else if (e.key === "ArrowLeft") go(index - 1);
     else if (e.key === " ") {
       e.preventDefault();
-      setPlaying((p) => !p);
+      togglePlay();
     } else return;
   };
 
@@ -183,7 +224,10 @@ export function ScenePlayer({
           )}
         </div>
 
-        <div className="stage relative bg-[radial-gradient(color-mix(in_oklab,var(--n-300)_55%,transparent)_1px,transparent_1px)] bg-[length:16px_16px]">
+        <div
+          data-paused={paused || undefined}
+          className="stage relative bg-[radial-gradient(color-mix(in_oklab,var(--n-300)_55%,transparent)_1px,transparent_1px)] bg-[length:16px_16px]"
+        >
           <svg viewBox="0 0 640 360" className="block h-auto w-full" role="img" aria-label={scene.caption}>
             <Stage scene={index} tick={reduced ? 99 : tick} />
           </svg>
@@ -243,13 +287,13 @@ export function ScenePlayer({
           </button>
           <button
             type="button"
-            onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? "Pause guided mode" : "Play guided mode"}
+            onClick={togglePlay}
+            aria-label={playing ? "Pause" : paused ? "Resume" : "Play all scenes"}
             className="flex h-9 items-center gap-2 rounded-full bg-accent-600 px-4 font-medium text-white shadow-sm hover:bg-accent-500"
           >
-            {playing ? "❚❚ Pause" : "▶ Play all"}
+            {playing ? "❚❚ Pause" : paused ? "▶ Resume" : "▶ Play all"}
           </button>
-          <button type="button" onClick={() => setTick(0)} className="ctrl-btn" aria-label="Replay this scene">
+          <button type="button" onClick={replayScene} className="ctrl-btn" aria-label="Replay this scene">
             ↻
           </button>
           <button
