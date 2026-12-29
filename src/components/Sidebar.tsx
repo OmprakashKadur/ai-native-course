@@ -323,23 +323,22 @@ function OverallProgress() {
   const lessonsDone = publishedLessons.filter((l) => read.has(l.slug)).length;
   const pct = total ? (done / total) * 100 : 0;
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
-      <div className="flex items-baseline justify-between gap-2">
-        <span className="font-mono text-[10.5px] font-medium tracking-widest text-slate-500 uppercase">Completed</span>
-        <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-          {pct < 10 && pct > 0 ? pct.toFixed(1) : Math.round(pct)}%
+    <div
+      className="px-2"
+      title={`${done} of ${total} topics read · ${lessonsDone} of ${publishedLessons.length} written lessons read`}
+    >
+      <p className="flex items-baseline gap-1.5 text-[12px] text-slate-500">
+        <span className="font-medium text-slate-600">Completed</span>
+        <span className="ml-auto font-mono tabular-nums">
+          <span className="font-semibold text-slate-800">{done}</span>/{total}
         </span>
-      </div>
-      <p className="mt-0.5 text-[13px] text-slate-600">
-        <span className="font-display text-xl font-bold text-slate-900 tabular-nums">{done}</span>
-        <span className="text-slate-400"> / {total} topics</span>
+        <span className="font-mono text-slate-400 tabular-nums">
+          · {pct < 10 && pct > 0 ? pct.toFixed(1) : Math.round(pct)}%
+        </span>
       </p>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-200/70">
         <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
       </div>
-      <p className="mt-1.5 text-[11.5px] text-slate-500">
-        {lessonsDone} of {publishedLessons.length} written lessons read
-      </p>
     </div>
   );
 }
