@@ -6,7 +6,7 @@ import { OnThisPage, ScrollProgress } from "@/components/OnThisPage";
 import { ReadToggle } from "@/components/ReadToggle";
 import { lessonContent } from "@/content/lessons";
 import { walkthroughs } from "@/content/walkthroughs";
-import { allLessons, getLesson, getNeighbours, getTrack, levelColor, type Lesson as LessonInfo } from "@/lib/lessons";
+import { allLessons, getLesson, getNeighbours, getTrack, type Lesson as LessonInfo } from "@/lib/lessons";
 
 export function generateStaticParams() {
   return allLessons.map((l) => ({ slug: l.slug }));
@@ -56,19 +56,20 @@ async function Lesson({ params }: { params: Promise<{ slug: string }> }) {
           </span>
           <div className="flex flex-col gap-1.5 pb-1 text-xs">
             <span className="font-mono font-medium tracking-widest text-accent-700 uppercase">
-              {track.name} · Lesson {lesson.number} of {track.lessons.length}
+              {track.number}. {track.name} · Topic {lesson.number} of {track.lessons.length}
             </span>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
                 <span aria-hidden>{track.icon}</span> {track.short}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
-                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[lesson.level]}`} />
-                {lesson.level}
-              </span>
               <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
                 {lesson.module}
               </span>
+              {track.hidden && (
+                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800 ring-1 ring-amber-200">
+                  Hidden on the live site (dev only)
+                </span>
+              )}
               {lesson.published && (
                 <span className="rounded-full bg-surface px-2.5 py-0.5 text-slate-600 ring-1 ring-slate-200">
                   🧪 Exercise · ✅ Quiz
@@ -124,7 +125,9 @@ function ComingSoon({ lesson }: { lesson: LessonInfo }) {
   return (
     <article className="prose">
       <h1>{lesson.title}</h1>
-      <p className="text-lg">{lesson.summary}.</p>
+      <p className="text-lg">
+        Part of <strong>{lesson.module}</strong> in {getTrack(lesson.track).name}.
+      </p>
       <div className="not-prose my-8 rounded-xl border border-dashed border-slate-300 bg-white p-6">
         <p className="font-mono text-xs tracking-widest text-slate-400 uppercase">Coming soon</p>
         <p className="mt-2 text-[15px] leading-7 text-slate-600">

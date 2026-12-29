@@ -13,16 +13,12 @@ const quiz: QuizQuestion[] = [
       "Whatever the previous neuron tells it to",
     ],
     answer: 1,
-    explanation: "output = activation(w₁x₁ + w₂x₂ + … + b). Every neuron in every network, including LLMs, is this same small formula.",
+    explanation:
+      "output = activation(w₁x₁ + w₂x₂ + … + b). Every neuron in every network, including LLMs, is this same small formula.",
   },
   {
     question: "In a neural network, what are the “parameters”?",
-    options: [
-      "The inputs you feed in",
-      "The weights and biases",
-      "The number of layers",
-      "The activation functions",
-    ],
+    options: ["The inputs you feed in", "The weights and biases", "The number of layers", "The activation functions"],
     answer: 1,
     explanation:
       "Weights and biases are the numbers the network can change. Everything a network “knows” is stored in them. The number of layers and the activation choice are design decisions (hyperparameters), not parameters.",
@@ -61,7 +57,7 @@ const quiz: QuizQuestion[] = [
     ],
     answer: 1,
     explanation:
-      "Input → layer 1 → layer 2 → … → output. Adjusting weights is the backward pass, which is part of training (Lesson 3).",
+      "Input → layer 1 → layer 2 → … → output. Adjusting weights is the backward pass, which is part of training (see the Training vs inference lesson).",
   },
   {
     question: "A network has layers of size [784, 128, 10] (fully connected). How many parameters does it have?",
@@ -78,15 +74,15 @@ export default function Lesson02() {
       <h1>Neural networks</h1>
       <p>
         Neural networks are the engine of deep learning and every modern AI model, from image recognisers to ChatGPT and
-        Claude. They sound mysterious, but they are built from one tiny, simple piece repeated many times. In this lesson
-        you’ll build that piece, combine pieces into layers, and see why depth matters, all with weights you set by
-        hand.
+        Claude. They sound mysterious, but they are built from one tiny, simple piece repeated many times. In this
+        lesson you’ll build that piece, combine pieces into layers, and see why depth matters, all with weights you set
+        by hand.
       </p>
 
       <Callout title="The one-line version">
         <p>
-          A neural network is a big function made of simple <strong>neurons</strong>. Each neuron multiplies its inputs by{" "}
-          <strong>weights</strong>, adds a <strong>bias</strong>, and passes the result through an{" "}
+          A neural network is a big function made of simple <strong>neurons</strong>. Each neuron multiplies its inputs
+          by <strong>weights</strong>, adds a <strong>bias</strong>, and passes the result through an{" "}
           <strong>activation function</strong>. Stack neurons into <strong>layers</strong> and the network can represent
           very complex patterns.
         </p>
@@ -128,9 +124,7 @@ output = activation(z)                # squash / bend it
       </Callout>
 
       <SectionHeading id="activation">Activation functions</SectionHeading>
-      <p>
-        The activation function bends the straight-line sum into something non-linear. Common choices:
-      </p>
+      <p>The activation function bends the straight-line sum into something non-linear. Common choices:</p>
       <table>
         <thead>
           <tr>
@@ -159,7 +153,7 @@ output = activation(z)                # squash / bend it
               <strong>Tanh</strong>
             </td>
             <td>Like sigmoid but from −1 to 1.</td>
-            <td>Hidden layers in smaller networks (the Lesson 3 exercise uses it).</td>
+            <td>Hidden layers in smaller networks (the Training vs inference exercise uses it).</td>
           </tr>
           <tr>
             <td>
@@ -182,12 +176,21 @@ output = activation(z)                # squash / bend it
       <p>Neurons are arranged in layers. Each neuron in a layer receives every output from the layer before:</p>
       <Steps
         steps={[
-          { label: "Input layer", detail: "Not real neurons, just the raw numbers coming in (for example 784 pixel values for a 28×28 image)." },
+          {
+            label: "Input layer",
+            detail:
+              "Not real neurons, just the raw numbers coming in (for example 784 pixel values for a 28×28 image).",
+          },
           {
             label: "Hidden layers",
-            detail: "Where the work happens. Each layer turns the previous layer’s outputs into new, more useful features. “Deep” learning means many hidden layers.",
+            detail:
+              "Where the work happens. Each layer turns the previous layer’s outputs into new, more useful features. “Deep” learning means many hidden layers.",
           },
-          { label: "Output layer", detail: "The final answer: one probability, 10 scores for 10 digit classes, or a score for each possible next word." },
+          {
+            label: "Output layer",
+            detail:
+              "The final answer: one probability, 10 scores for 10 digit classes, or a score for each possible next word.",
+          },
         ]}
       />
       <p>
@@ -203,15 +206,15 @@ y = activation(h @ W2 + b2)     # output layer
       <SectionHeading id="why-deep">Why depth matters: the XOR problem</SectionHeading>
       <p>
         XOR (“exclusive or”) outputs 1 when its two inputs are <em>different</em>: (0,1) → 1 and (1,0) → 1, but (0,0) →
-        0 and (1,1) → 0. It looks trivial, but in 1969 it was famously shown that a single neuron <strong>cannot</strong>{" "}
-        learn it. A single neuron can only split its inputs with one straight line, and the two “1” cases sit on opposite
-        corners.
+        0 and (1,1) → 0. It looks trivial, but in 1969 it was famously shown that a single neuron{" "}
+        <strong>cannot</strong> learn it. A single neuron can only split its inputs with one straight line, and the two
+        “1” cases sit on opposite corners.
       </p>
       <p>
         Add a hidden layer and it becomes easy. One hidden neuron computes OR, another computes AND, and the output
         neuron combines them into “OR but not AND”, which is XOR. That’s the core idea of deep learning:{" "}
-        <strong>each layer builds new features out of the previous layer’s features</strong>. In an image network,
-        early layers detect edges, middle layers detect shapes, and later layers detect whole objects.
+        <strong>each layer builds new features out of the previous layer’s features</strong>. In an image network, early
+        layers detect edges, middle layers detect shapes, and later layers detect whole objects.
       </p>
 
       <SectionHeading id="parameters">Parameters: what a network “knows”</SectionHeading>
@@ -245,9 +248,9 @@ parameters = (inputs × outputs) weights + outputs biases
         </tbody>
       </table>
       <p>
-        Nobody sets billions of weights by hand. In this lesson you’ll set 9 of them yourself to see what they do.
-        Lesson 3 shows how a network <strong>finds its own weights</strong> from examples (training), and what happens
-        when you then use it (inference).
+        Nobody sets billions of weights by hand. In this lesson you’ll set 9 of them yourself to see what they do. The
+        Training vs inference lesson shows how a network <strong>finds its own weights</strong> from examples
+        (training), and what happens when you then use it (inference).
       </p>
 
       <SectionHeading id="hands-on">Hands-on: build a network by hand</SectionHeading>
@@ -322,7 +325,7 @@ PART E: TWO LAYERS SOLVE XOR (forward pass, step by step)
           Are they still on the right side of 0.5?
         </li>
         <li>
-          In Part F, add the network <code>[2, 8, 1]</code> from Lesson 3 and a bigger one like{" "}
+          In Part F, add the network <code>[2, 8, 1]</code> from the Training vs inference lesson and a bigger one like{" "}
           <code>[1000, 1000, 1000, 1000]</code>. How fast does the count grow?
         </li>
       </ol>
@@ -331,7 +334,9 @@ PART E: TWO LAYERS SOLVE XOR (forward pass, step by step)
       <ul>
         <li>A neuron = weighted sum of inputs + bias, through an activation function.</li>
         <li>Activations add the non-linear bend; without them, depth is useless.</li>
-        <li>Layers build features on top of features. That’s why deep networks can solve what one neuron can’t (XOR).</li>
+        <li>
+          Layers build features on top of features. That’s why deep networks can solve what one neuron can’t (XOR).
+        </li>
         <li>Weights and biases are the parameters, and everything the network knows is stored in them.</li>
         <li>The forward pass runs an input through the layers to produce an output.</li>
       </ul>

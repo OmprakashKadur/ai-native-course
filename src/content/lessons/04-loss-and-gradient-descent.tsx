@@ -40,7 +40,8 @@ const quiz: QuizQuestion[] = [
       "Cross-entropy is −log(probability of the correct answer). Near 1 it’s near 0; near 0 it shoots up. This is the loss LLMs are trained on, with the “correct answer” being the real next token.",
   },
   {
-    question: "At the current weight, the gradient (slope of the loss) is +30. Which way should gradient descent move the weight?",
+    question:
+      "At the current weight, the gradient (slope of the loss) is +30. Which way should gradient descent move the weight?",
     options: [
       "Increase it, because the gradient is positive",
       "Decrease it, because a positive slope means the loss goes up as the weight goes up",
@@ -82,10 +83,10 @@ export default function Lesson04() {
     <>
       <h1>Loss &amp; gradient descent</h1>
       <p>
-        In Lesson 3 you saw that training is a loop: forward pass, loss, backward pass, update. We waved our hands at the
-        middle two steps and called them “measure the mistake, then fix it a little”. This lesson opens that box. By the
-        end you’ll know <strong>how a model knows it’s wrong</strong>, and <strong>how it knows which way to change
-        itself</strong>, without any heavy math.
+        In the Training vs inference lesson you saw that training is a loop: forward pass, loss, backward pass, update.
+        We waved our hands at the middle two steps and called them “measure the mistake, then fix it a little”. This
+        lesson opens that box. By the end you’ll know <strong>how a model knows it’s wrong</strong>, and{" "}
+        <strong>how it knows which way to change itself</strong>, without any heavy math.
       </p>
 
       <Callout title="The one-line version">
@@ -100,8 +101,8 @@ export default function Lesson04() {
       <Callout kind="analogy" title="Analogy: walking down a hill in fog">
         <p>
           Imagine you’re on a hillside in thick fog and want to reach the lowest point of the valley. You can’t see the
-          valley. All you can feel is the slope of the ground under your feet. So you take a small step downhill, feel the
-          slope again, take another step, and repeat. Eventually you end up at the bottom.
+          valley. All you can feel is the slope of the ground under your feet. So you take a small step downhill, feel
+          the slope again, take another step, and repeat. Eventually you end up at the bottom.
         </p>
         <p>
           Your position is the model’s weights. Your height is the loss. The slope under your feet is the{" "}
@@ -179,10 +180,10 @@ MSE = average of error² = 38.60      (w = 1.5 gives 0.08)
       </table>
       <Callout kind="idea" title="This is how LLMs are trained">
         <p>
-          During pretraining, an LLM reads text and, at every position, gives a probability to every possible next token.
-          The loss is cross-entropy on the token that actually came next. Push that loss down over trillions of tokens and
-          you get a model that’s very good at predicting text (Lesson 7). When people say a model “has a lower loss”, this
-          is the number they mean.
+          During pretraining, an LLM reads text and, at every position, gives a probability to every possible next
+          token. The loss is cross-entropy on the token that actually came next. Push that loss down over trillions of
+          tokens and you get a model that’s very good at predicting text (covered in the LLM section). When people say a
+          model “has a lower loss”, this is the number they mean.
         </p>
       </Callout>
 
@@ -202,14 +203,13 @@ w = 2.0   loss  37.56  ##############################
 `}</Code>
       <p>
         Training means finding the bottom of this valley. With one weight you could just try every value. A real network
-        has millions or billions of weights, so the “valley” lives in billions of dimensions and trying every combination
-        is impossible. The model can’t see the whole landscape. It can only check the ground right where it stands.
+        has millions or billions of weights, so the “valley” lives in billions of dimensions and trying every
+        combination is impossible. The model can’t see the whole landscape. It can only check the ground right where it
+        stands.
       </p>
 
       <SectionHeading id="gradient">The gradient: which way is downhill?</SectionHeading>
-      <p>
-        Here’s the trick. Nudge the weight up by a tiny amount and see what happens to the loss:
-      </p>
+      <p>Here’s the trick. Nudge the weight up by a tiny amount and see what happens to the loss:</p>
       <Code title="feeling the slope">{`
 at w = 1.0           loss = 38.5980
 at w = 1.001         loss = 38.4451
@@ -224,15 +224,16 @@ slope = (38.4451 - 38.5980) / 0.001 = -152.9
           up, so increase the weight. Positive means decrease it.
         </li>
         <li>
-          <strong>Its size says how steep it is.</strong> Far from the bottom the slope is steep (−152.9). Near the bottom
-          it’s almost flat, so steps naturally get smaller as you arrive.
+          <strong>Its size says how steep it is.</strong> Far from the bottom the slope is steep (−152.9). Near the
+          bottom it’s almost flat, so steps naturally get smaller as you arrive.
         </li>
       </ul>
       <p>
         A network has one gradient per weight: a whole list of slopes that together point uphill. Computing them by
-        nudging every weight one at a time would be hopelessly slow. <strong>Backpropagation</strong> (the “backward pass”
-        from Lesson 3) uses the chain rule from calculus to compute every gradient at once, in one pass backwards through
-        the network. You don’t need to do that math yourself: libraries like PyTorch do it automatically.
+        nudging every weight one at a time would be hopelessly slow. <strong>Backpropagation</strong> (the “backward
+        pass” from the Training vs inference lesson) uses the chain rule from calculus to compute every gradient at
+        once, in one pass backwards through the network. You don’t need to do that math yourself: libraries like PyTorch
+        do it automatically.
       </p>
 
       <SectionHeading id="descent">Gradient descent: step, check, repeat</SectionHeading>
@@ -308,8 +309,9 @@ step 10   w = 1.4767   loss =   0.1851
       </table>
       <Callout kind="warning" title="When the loss goes up, suspect the learning rate">
         <p>
-          If you train a model and the loss gets bigger, bounces wildly, or turns into <code>nan</code> (“not a number”),
-          the first thing to try is a smaller learning rate. If the loss falls painfully slowly, try a bigger one.
+          If you train a model and the loss gets bigger, bounces wildly, or turns into <code>nan</code> (“not a
+          number”), the first thing to try is a smaller learning rate. If the loss falls painfully slowly, try a bigger
+          one.
         </p>
       </Callout>
 
@@ -317,14 +319,15 @@ step 10   w = 1.4767   loss =   0.1851
       <ul>
         <li>
           <strong>Mini-batches (stochastic gradient descent).</strong> Computing the loss over the entire dataset for
-          every single step is too slow. Instead, each step uses a small random batch (say 32 to a few thousand examples).
-          The gradient is a bit noisy, but you get many more steps for the same compute, and it works very well.
+          every single step is too slow. Instead, each step uses a small random batch (say 32 to a few thousand
+          examples). The gradient is a bit noisy, but you get many more steps for the same compute, and it works very
+          well.
         </li>
         <li>
-          <strong>Smarter optimizers.</strong> Plain gradient descent uses the same step rule for every weight. Optimizers
-          like <strong>Adam</strong> (and its variant AdamW, used for most LLMs) keep a running memory of past gradients
-          to smooth out the zig-zags and give each weight its own effective step size. It’s still gradient descent at
-          heart.
+          <strong>Smarter optimizers.</strong> Plain gradient descent uses the same step rule for every weight.
+          Optimizers like <strong>Adam</strong> (and its variant AdamW, used for most LLMs) keep a running memory of
+          past gradients to smooth out the zig-zags and give each weight its own effective step size. It’s still
+          gradient descent at heart.
         </li>
         <li>
           <strong>Learning-rate schedules.</strong> Big models usually “warm up” with a tiny learning rate, then slowly
@@ -340,8 +343,8 @@ step 10   w = 1.4767   loss =   0.1851
       <Callout kind="idea" title="Low training loss isn’t the goal by itself">
         <p>
           A model can drive its loss on the training data close to zero by memorising it, and then do badly on new data.
-          Watching the loss on data the model has <em>not</em> trained on is how you catch that. That’s Lesson 5
-          (overfitting) and Lesson 6 (train / validation / test splits).
+          Watching the loss on data the model has <em>not</em> trained on is how you catch that. That’s the overfitting
+          topic in Machine learning fundamentals, together with train / validation / test splits.
         </p>
       </Callout>
 
@@ -351,8 +354,8 @@ step 10   w = 1.4767   loss =   0.1851
         <a href="https://github.com/OmprakashKadur/ai-native-course/blob/main/exercises/04_loss_and_gradient_descent.py">
           <code>exercises/04_loss_and_gradient_descent.py</code>
         </a>{" "}
-        in the course repo (one file, only needs numpy). The model is as small as a model can be: predict a pizza’s price
-        from its size with <strong>one weight</strong>, <code>price = w × size</code>. The true answer is about{" "}
+        in the course repo (one file, only needs numpy). The model is as small as a model can be: predict a pizza’s
+        price from its size with <strong>one weight</strong>, <code>price = w × size</code>. The true answer is about{" "}
         <code>w = 1.5</code>, but the model starts from a bad guess and has to find it.
       </p>
 
@@ -366,18 +369,20 @@ python3 04_loss_and_gradient_descent.py
       <p>It runs in four parts:</p>
       <ul>
         <li>
-          <strong>Part A, loss.</strong> Computes MSE for a bad guess by hand, row by row, and prints a cross-entropy table.
+          <strong>Part A, loss.</strong> Computes MSE for a bad guess by hand, row by row, and prints a cross-entropy
+          table.
         </li>
         <li>
-          <strong>Part B, the nudge.</strong> Draws the loss valley, then finds the gradient by nudging <code>w</code> and
-          watching the loss change.
+          <strong>Part B, the nudge.</strong> Draws the loss valley, then finds the gradient by nudging <code>w</code>{" "}
+          and watching the loss change.
         </li>
         <li>
-          <strong>Part C, descent.</strong> Runs 10 steps of gradient descent and prints <code>w</code> and the loss at each
-          one.
+          <strong>Part C, descent.</strong> Runs 10 steps of gradient descent and prints <code>w</code> and the loss at
+          each one.
         </li>
         <li>
-          <strong>Part D, learning rate.</strong> Repeats the descent with four learning rates, from too small to too big.
+          <strong>Part D, learning rate.</strong> Repeats the descent with four learning rates, from too small to too
+          big.
         </li>
       </ul>
 
@@ -394,16 +399,17 @@ for step in range(10):
     w = w - learning_rate * gradient(w)                # step downhill
 `}</Code>
       <p>
-        That last line is the same update you saw in Lesson 3’s training loop (<code>{`params["W1"] -= LEARNING_RATE * dW1`}</code>
-        ). A network with billions of weights runs exactly this line for every weight, every step. The only difference is
-        that backpropagation produces the gradients.
+        That last line is the same update you saw in the Training vs inference lesson’s training loop (
+        <code>{`params["W1"] -= LEARNING_RATE * dW1`}</code>
+        ). A network with billions of weights runs exactly this line for every weight, every step. The only difference
+        is that backpropagation produces the gradients.
       </p>
 
       <h3>Your turn (try these)</h3>
       <ol>
         <li>
-          In Part C, start from <code>w = 3.0</code> instead of <code>0.5</code>. Does the gradient have the opposite sign?
-          Does it still reach about 1.5?
+          In Part C, start from <code>w = 3.0</code> instead of <code>0.5</code>. Does the gradient have the opposite
+          sign? Does it still reach about 1.5?
         </li>
         <li>
           Find the largest learning rate that still converges. (Hint: try values between <code>0.006</code> and{" "}
@@ -414,17 +420,22 @@ for step in range(10):
           does <code>w</code> end up?
         </li>
         <li>
-          In Part B, compare the nudge slope with the exact <code>gradient(w)</code> at the same point. How close are they?
-          Try a bigger nudge like <code>0.5</code>.
+          In Part B, compare the nudge slope with the exact <code>gradient(w)</code> at the same point. How close are
+          they? Try a bigger nudge like <code>0.5</code>.
         </li>
       </ol>
 
       <SectionHeading id="takeaways">Key takeaways</SectionHeading>
       <ul>
         <li>Loss is one number for “how wrong is the model?”. Training is just making it smaller.</li>
-        <li>MSE is the usual loss for predicting numbers; cross-entropy is the usual loss for picking from choices (and for LLMs).</li>
+        <li>
+          MSE is the usual loss for predicting numbers; cross-entropy is the usual loss for picking from choices (and
+          for LLMs).
+        </li>
         <li>The gradient is the slope of the loss for each weight. It points uphill, so we step the opposite way.</li>
-        <li>Gradient descent: compute loss, get gradients (backprop), update w = w − learning_rate × gradient, repeat.</li>
+        <li>
+          Gradient descent: compute loss, get gradients (backprop), update w = w − learning_rate × gradient, repeat.
+        </li>
         <li>The learning rate sets the step size: too small is slow, too big overshoots and can blow up.</li>
       </ul>
 

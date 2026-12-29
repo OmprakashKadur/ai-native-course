@@ -16,13 +16,19 @@ const quiz: QuizQuestion[] = [
   },
   {
     question: "Which of these steps happens in training but NOT in inference?",
-    options: ["The forward pass", "Loading the weights", "Computing the loss and gradients (backpropagation)", "Producing an output"],
+    options: [
+      "The forward pass",
+      "Loading the weights",
+      "Computing the loss and gradients (backpropagation)",
+      "Producing an output",
+    ],
     answer: 2,
     explanation:
       "Both phases run the forward pass and produce outputs. Only training compares the output to a correct label (loss), computes gradients, and updates weights.",
   },
   {
-    question: "You chat with an AI assistant and tell it your name. Later in the same chat it uses your name. What happened?",
+    question:
+      "You chat with an AI assistant and tell it your name. Later in the same chat it uses your name. What happened?",
     options: [
       "The model was retrained on your message",
       "Your message changed the model’s weights a tiny bit",
@@ -76,9 +82,9 @@ export default function Lesson03() {
     <>
       <h1>Training vs inference</h1>
       <p>
-        In Lesson 2 you saw that a neural network is just layers of weights and biases, and that the forward pass turns an
-        input into an output. But a network with random weights produces garbage. This lesson answers the question:{" "}
-        <strong>how do the weights get good, and what happens once they are?</strong>
+        In the Neural networks lesson you saw that a neural network is just layers of weights and biases, and that the
+        forward pass turns an input into an output. But a network with random weights produces garbage. This lesson
+        answers the question: <strong>how do the weights get good, and what happens once they are?</strong>
       </p>
 
       <Callout title="The one-line version">
@@ -93,27 +99,31 @@ export default function Lesson03() {
 
       <Callout kind="analogy" title="Analogy: studying vs the exam">
         <p>
-          Training is studying: you work through practice problems, check the answer key, notice your mistakes and adjust
-          your understanding. Inference is sitting the exam: no answer key, no adjusting, you just apply what you already
-          learned as fast as you can.
+          Training is studying: you work through practice problems, check the answer key, notice your mistakes and
+          adjust your understanding. Inference is sitting the exam: no answer key, no adjusting, you just apply what you
+          already learned as fast as you can.
         </p>
       </Callout>
 
       <SectionHeading id="training">What happens during training</SectionHeading>
       <p>
-        Training is a loop. You start with random weights and a pile of <strong>labelled examples</strong> (inputs paired
-        with the correct answer). Then you repeat four steps, thousands or millions of times:
+        Training is a loop. You start with random weights and a pile of <strong>labelled examples</strong> (inputs
+        paired with the correct answer). Then you repeat four steps, thousands or millions of times:
       </p>
       <Steps
         steps={[
-          { label: "Forward pass", detail: "Run the inputs through the network with the current weights to get predictions." },
+          {
+            label: "Forward pass",
+            detail: "Run the inputs through the network with the current weights to get predictions.",
+          },
           {
             label: "Loss",
             detail: "Compare predictions with the correct answers and boil “how wrong are we?” down to one number.",
           },
           {
             label: "Backward pass (backpropagation)",
-            detail: "Work out, for every single weight, which direction to nudge it to make the loss smaller. These directions are called gradients.",
+            detail:
+              "Work out, for every single weight, which direction to nudge it to make the loss smaller. These directions are called gradients.",
           },
           {
             label: "Update",
@@ -126,8 +136,8 @@ export default function Lesson03() {
         stop, and <strong>save the weights to a file</strong>. That file <em>is</em> the trained model.
       </p>
       <p>
-        (Lesson 4 zooms into steps 2 to 4: loss functions and gradient descent. For now, treat them as “measure the
-        mistake, then fix it a little”.)
+        (The Loss & gradient descent lesson zooms into steps 2 to 4: loss functions and gradient descent. For now, treat
+        them as “measure the mistake, then fix it a little”.)
       </p>
 
       <SectionHeading id="inference">What happens during inference</SectionHeading>
@@ -139,8 +149,8 @@ export default function Lesson03() {
         ]}
       />
       <p>
-        No labels, no loss, no gradients, no updates. The model is <strong>exactly the same after a million
-        predictions</strong> as it was after the first.
+        No labels, no loss, no gradients, no updates. The model is{" "}
+        <strong>exactly the same after a million predictions</strong> as it was after the first.
       </p>
 
       <SectionHeading id="compare">Side by side</SectionHeading>
@@ -205,12 +215,12 @@ export default function Lesson03() {
         </li>
         <li>
           <strong>Inference</strong> is every time you send a message. Your text goes through the frozen network to
-          produce one token, that token is appended, and the forward pass runs again, token by token, until the answer is
-          done (Lesson 7).
+          produce one token, that token is appended, and the forward pass runs again, token by token, until the answer
+          is done (covered in the LLM section).
         </li>
         <li>
-          <strong>Open-weights models</strong> (the kind you can download and run with tools like Ollama or LM Studio) are
-          literally the saved weights file from training. Running them on your laptop is pure inference.
+          <strong>Open-weights models</strong> (the kind you can download and run with tools like Ollama or LM Studio)
+          are literally the saved weights file from training. Running them on your laptop is pure inference.
         </li>
       </ul>
 
@@ -240,8 +250,8 @@ export default function Lesson03() {
         <a href="https://github.com/OmprakashKadur/ai-native-course/blob/main/exercises/03_training_vs_inference.py">
           <code>exercises/03_training_vs_inference.py</code>
         </a>{" "}
-        in the course repo (one file, only needs numpy). It builds the same kind of tiny network
-        from Lesson 2 (2 inputs → 8 hidden neurons → 1 output, 33 parameters) and teaches it one thing:{" "}
+        in the course repo (one file, only needs numpy). It builds the same kind of tiny network from the Neural
+        networks lesson (2 inputs → 8 hidden neurons → 1 output, 33 parameters) and teaches it one thing:{" "}
         <strong>is a point (x, y) inside a circle of radius 1?</strong> The network is never told the formula{" "}
         <code>x² + y² &lt; 1</code>. It has to discover it from 500 labelled examples.
       </p>
@@ -256,7 +266,9 @@ python3 03_training_vs_inference.py predict 0.3 0.4   # inference only, one poin
 `}</Code>
 
       <h3>The two phases in the code</h3>
-      <p>Both phases call the same <code>forward()</code> function. The difference is everything around it:</p>
+      <p>
+        Both phases call the same <code>forward()</code> function. The difference is everything around it:
+      </p>
 
       <Code title="training loop (simplified)">{`
 for epoch in range(EPOCHS):
@@ -301,8 +313,8 @@ Weights changed during inference? No
           milliseconds, because it’s one forward pass with no backward pass.
         </li>
         <li>
-          Accuracy on unseen points (≈98%) is a little lower than on the training points (≈99.6%). That gap is the
-          topic of Lesson 5.
+          Accuracy on unseen points (≈98%) is a little lower than on the training points (≈99.6%). That gap is the topic
+          of the overfitting lesson.
         </li>
         <li>
           <code>predict</code> works without retraining. Delete <code>model_weights.npz</code> and it refuses to run,
@@ -323,8 +335,8 @@ Weights changed during inference? No
           points?
         </li>
         <li>
-          Run <code>train</code> once, then run <code>predict</code> on 5 points of your choice. Notice you never pay the
-          training cost again.
+          Run <code>train</code> once, then run <code>predict</code> on 5 points of your choice. Notice you never pay
+          the training cost again.
         </li>
       </ol>
 
@@ -332,7 +344,9 @@ Weights changed during inference? No
       <ul>
         <li>A model’s knowledge lives entirely in its weights. Training makes the weights; inference reads them.</li>
         <li>Training = forward + loss + backward + update, repeated. Inference = forward pass only.</li>
-        <li>Training needs labelled data and lots of compute, once. Inference needs one input and runs on every request.</li>
+        <li>
+          Training needs labelled data and lots of compute, once. Inference needs one input and runs on every request.
+        </li>
         <li>Chatbots using earlier messages is reading context, not learning. Fine-tuning is training.</li>
       </ul>
 

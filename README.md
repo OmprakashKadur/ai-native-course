@@ -22,14 +22,18 @@ python3 03_training_vs_inference.py
 
 ## Add a lesson
 
-Topics are grouped into tracks, shown as tabs in the sidebar. The 88-concept AI engineering track is listed in
-`src/lib/lessons.ts`. The other skill tracks (Python, Backend & APIs, Frontend, Databases, DevOps & cloud, Security,
-System design, Career & interviews) are in `src/lib/tracks-data.ts`; their slugs are the topic titles in kebab-case.
-Unwritten topics show a "coming soon" page. Every slug must be unique across all tracks (the build fails otherwise).
+The sidebar follows the mastery checklist in `content/mastery-checklist.md`, in the same order: 33 sections, each
+with subtopics and topics. After editing the checklist, run `node scripts/import-checklist.mjs` to regenerate
+`src/lib/curriculum.generated.ts`. Unwritten topics, and any URL that doesn't exist, show a "coming soon" page.
+
+To hide a whole section on the live site until it's ready, set `hidden: true` for it in `src/lib/sections.ts`. Hidden
+sections still show in `npm run dev` (with a "hidden" badge). Set `NEXT_PUBLIC_SHOW_HIDDEN=1` to show them in a
+production build.
 
 1. Write the page in `src/content/lessons/NN-slug.tsx` (copy an existing lesson for the layout and quiz).
 2. Register it in `src/content/lessons/index.ts`.
-3. Add its slug to `PUBLISHED` in `src/lib/lessons.ts`.
+3. Place it in `lessonPlacements` in `src/lib/sections.ts`: either on a checklist topic (`item`) or as an extra
+   topic after one (`after`).
 4. Add its exercise as `exercises/NN_slug.py`.
 5. Optional: add an animated walkthrough in `src/content/walkthroughs/NN-slug.tsx` (scenes + an SVG stage, using
    `src/components/ScenePlayer.tsx` and `src/components/stage.tsx`) and register it in `src/content/walkthroughs/index.ts`.

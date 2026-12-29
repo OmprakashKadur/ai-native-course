@@ -214,7 +214,7 @@ const scenes: Scene[] = [
         </p>
       </>
     ),
-    tip: "In the Lesson 1 exercise, the model learns the °C to °F formula from examples instead of being told it.",
+    tip: "In this lesson’s exercise, the model learns the °C to °F formula from examples instead of being told it.",
     changes: ["The ML ring inside AI", "Examples + answers → learned rules"],
   },
   {
@@ -229,7 +229,10 @@ const scenes: Scene[] = [
         <p>
           <strong>Deep learning</strong> = machine learning with <strong>deep</strong> (many-layer) neural networks.
         </p>
-        <p>It learns its own features from raw data, so nobody has to hand-design them. Lesson 2 builds one.</p>
+        <p>
+          It learns its own features from raw data, so nobody has to hand-design them. The Neural networks lesson builds
+          one.
+        </p>
       </>
     ),
     changes: ["The DL ring inside ML", "A many-layer network"],
@@ -247,7 +250,7 @@ const scenes: Scene[] = [
           <strong>Generative AI</strong> = deep learning models that <strong>create</strong> new text, images, audio or
           code, instead of just labelling things.
         </p>
-        <p>An LLM writes by predicting the next token over and over (Lesson 7).</p>
+        <p>An LLM writes by predicting the next token over and over (covered in the LLM section).</p>
       </>
     ),
     changes: ["The GenAI ring", "Text generated word by word"],

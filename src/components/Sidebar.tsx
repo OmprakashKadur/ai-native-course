@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ReadCheckbox } from "@/components/ReadToggle";
-import { allLessons, getTrack, levelColor, tracks, type Lesson, type ModuleGroup, type Track } from "@/lib/lessons";
+import { allLessons, getTrack, lessonOrder, tracks, type Lesson, type ModuleGroup, type Track } from "@/lib/lessons";
 import { useReadProgress } from "@/lib/progress";
 
 export function SidebarNav() {
@@ -23,7 +23,10 @@ function NavList({ pathname }: { pathname: string }) {
   // A track the visitor picked, remembered only for the page they picked it on.
   const [picked, setPicked] = useState<{ id: string; path: string } | null>(null);
   const pathTrack = allLessons.find((l) => pathname === `/lessons/${l.slug}`)?.track;
-  const activeId = picked && picked.path === pathname ? picked.id : (pathTrack ?? picked?.id ?? "ai");
+  const activeId =
+    picked && picked.path === pathname
+      ? picked.id
+      : (pathTrack ?? picked?.id ?? lessonOrder.at(-1)?.track ?? tracks[0].id);
   const track = getTrack(activeId);
   const q = query.trim().toLowerCase();
   const matches = (l: Lesson, mod: string, trackName: string) =>
@@ -33,15 +36,14 @@ function NavList({ pathname }: { pathname: string }) {
   const results = tracks
     .map((t) => ({
       track: t,
-      modules: t.levels
-        .flatMap((lv) => lv.modules)
+      modules: t.modules
         .map((m) => ({ ...m, lessons: m.lessons.filter((l) => matches(l, m.name, t.name)) }))
         .filter((m) => m.lessons.length > 0),
     }))
     .filter((r) => r.modules.length > 0);
   // When the current page isn't in this track, open its first module with a written
   // lesson (or simply its first module) so the list never looks empty.
-  const trackModules = track.levels.flatMap((lv) => lv.modules);
+  const trackModules = track.modules;
   const firstModule =
     pathTrack === track.id
       ? null
@@ -67,8 +69,8 @@ function NavList({ pathname }: { pathname: string }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search all tracks…"
-            aria-label="Search all tracks"
+            placeholder="Search all sections…"
+            aria-label="Search all sections"
             className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pr-3 pl-8 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-accent-300 focus:bg-white focus:ring-2 focus:ring-accent-100"
           />
         </div>
@@ -94,26 +96,23 @@ function NavList({ pathname }: { pathname: string }) {
           <>
             <TrackPicker current={track} onPick={(id) => setPicked({ id, path: pathname })} />
 
-            {track.levels.map((level) => (
-              <section key={`${track.id}-${level.level}`}>
-                <p className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
-                  <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${levelColor[level.level]}`} />
-                  {level.level}
-                </p>
-                <div className="flex flex-col gap-0.5">
-                  {level.modules.map((mod) => (
-                    <Module
-                      key={`${track.id}-${mod.name}`}
-                      mod={mod}
-                      pathname={pathname}
-                      forceOpen={false}
-                      defaultOpen={mod.name === firstModule}
-                      onNavigate={() => setOpen(false)}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))}
+            {track.hidden && (
+              <p className="rounded-md bg-amber-50 px-2.5 py-1.5 text-[12px] leading-4 text-amber-800 ring-1 ring-amber-200">
+                Hidden on the live site. It shows here because this is a dev build.
+              </p>
+            )}
+            <div className="flex flex-col gap-0.5">
+              {trackModules.map((mod) => (
+                <Module
+                  key={`${track.id}-${mod.name}`}
+                  mod={mod}
+                  pathname={pathname}
+                  forceOpen={false}
+                  defaultOpen={mod.name === firstModule}
+                  onNavigate={() => setOpen(false)}
+                />
+              ))}
+            </div>
           </>
         )}
       </div>
@@ -143,6 +142,7 @@ function TrackPicker({ current, onPick }: { current: Track; onPick: (id: string)
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-display text-[14px] leading-tight font-semibold text-slate-900">
+            <span className="mr-1 font-mono text-[11px] font-normal text-slate-400">{current.number}.</span>
             {current.name}
           </span>
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100">
@@ -163,7 +163,7 @@ function TrackPicker({ current, onPick }: { current: Track; onPick: (id: string)
       {open && (
         <ul
           role="listbox"
-          aria-label="Tracks"
+          aria-label="Sections"
           className="absolute inset-x-0 top-full z-20 mt-1 max-h-[60vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
         >
           {tracks.map((t) => {
@@ -182,8 +182,16 @@ function TrackPicker({ current, onPick }: { current: Track; onPick: (id: string)
                     selected ? "bg-accent-50 font-semibold text-accent-700" : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
+                  <span className="w-5 shrink-0 text-right font-mono text-[10.5px] text-slate-400 tabular-nums">
+                    {t.number}
+                  </span>
                   <span aria-hidden>{t.icon}</span>
                   <span className="flex-1">{t.name}</span>
+                  {t.hidden && (
+                    <span className="rounded bg-amber-100 px-1 font-mono text-[9.5px] text-amber-800 uppercase">
+                      hidden
+                    </span>
+                  )}
                   <span className="font-mono text-[10.5px] text-slate-400 tabular-nums">
                     {readIn(t)}/{t.lessons.length}
                   </span>

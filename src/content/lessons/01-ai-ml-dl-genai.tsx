@@ -17,7 +17,8 @@ const quiz: QuizQuestion[] = [
       "They are nested circles. All GenAI is deep learning, all deep learning is machine learning, and all machine learning is AI. Not the other way round.",
   },
   {
-    question: "A program flags an email as spam if it contains the word “lottery”. A developer wrote that rule. Is this machine learning?",
+    question:
+      "A program flags an email as spam if it contains the word “lottery”. A developer wrote that rule. Is this machine learning?",
     options: [
       "Yes, because it’s classifying emails",
       "Yes, because spam filters always use ML",
@@ -29,7 +30,8 @@ const quiz: QuizQuestion[] = [
       "The test for ML is: was the behaviour learned from examples? Here a human wrote the rule, so it’s rule-based (classic) AI. A spam filter trained on thousands of labelled emails would be ML.",
   },
   {
-    question: "In traditional programming you give the computer rules + data and get answers. What do you give it in machine learning?",
+    question:
+      "In traditional programming you give the computer rules + data and get answers. What do you give it in machine learning?",
     options: [
       "Rules + answers, and it produces data",
       "Data + answers (examples), and it produces the rules",
@@ -65,7 +67,8 @@ const quiz: QuizQuestion[] = [
       "Generative models create new content. Labelling (classification) and predicting a number (regression) are ML too, but they don’t generate new content.",
   },
   {
-    question: "In Part C of the exercise, the name generator produced names like “rakaya” that weren’t in its data. How?",
+    question:
+      "In Part C of the exercise, the name generator produced names like “rakaya” that weren’t in its data. How?",
     options: [
       "It copied them from the internet",
       "It learned which letters tend to follow which, then sampled new sequences that follow those patterns",
@@ -157,17 +160,15 @@ export default function Lesson01() {
       <SectionHeading id="dl">Deep Learning (DL)</SectionHeading>
       <p>
         <strong>Deep learning</strong> is machine learning that uses <strong>neural networks with many layers</strong>{" "}
-        (that’s what “deep” means). It’s the subject of Lesson 2.
+        (that’s what “deep” means). It’s the subject of the Neural networks lesson.
       </p>
       <p>
         Its superpower is learning <strong>features</strong> by itself. With classic ML, a person often had to decide
         what to measure: for a spam filter, maybe “number of links” or “uses the word FREE”. A deep network can start
-        from raw pixels, raw audio or raw text, and its layers discover useful features on their own: edges, then shapes,
-        then faces.
+        from raw pixels, raw audio or raw text, and its layers discover useful features on their own: edges, then
+        shapes, then faces.
       </p>
-      <p>
-        Deep learning took off around 2012, once there was enough data and enough GPU power to train big networks.
-      </p>
+      <p>Deep learning took off around 2012, once there was enough data and enough GPU power to train big networks.</p>
       <ul>
         <li>Examples: face recognition, speech-to-text, translation, self-driving perception.</li>
       </ul>
@@ -197,8 +198,8 @@ export default function Lesson01() {
       </table>
       <p>
         Large language models (LLMs) such as ChatGPT, Claude and Gemini are generative AI. Under the hood they keep
-        predicting <em>the next piece of text</em>, one token at a time (Lesson 7), using a very large deep neural network
-        (a transformer, Lesson 10).
+        predicting <em>the next piece of text</em>, one token at a time (covered in the LLM section), using a very large
+        deep neural network (a transformer, covered in Deep learning).
       </p>
 
       <SectionHeading id="compare">All four side by side</SectionHeading>
