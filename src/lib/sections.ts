@@ -105,4 +105,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "How LLMs Work",
     item: "Sampling: temperature, top-p, top-k",
   },
+  {
+    slug: "hallucinations-and-why-they-happen",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Hallucinations & why they happen",
+  },
 ];

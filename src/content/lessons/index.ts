@@ -7,6 +7,7 @@ import Lesson05 from "./05-what-happens-when-you-type-a-url";
 import Lesson06 from "./06-tokenization-tokens-and-context-windows";
 import Lesson07 from "./07-pretraining-instruction-tuning-rlhf";
 import Lesson08 from "./08-sampling-temperature-top-p-top-k";
+import Lesson09 from "./09-hallucinations-and-why-they-happen";
 
 // slug -> page content. Slugs must match lessonPlacements in src/lib/sections.ts.
 export const lessonContent: Record<string, ComponentType> = {
@@ -18,4 +19,5 @@ export const lessonContent: Record<string, ComponentType> = {
   "tokenization-tokens-and-context-windows": Lesson06,
   "pretraining-instruction-tuning-rlhf-rlaif-dpo": Lesson07,
   "sampling-temperature-top-p-top-k": Lesson08,
+  "hallucinations-and-why-they-happen": Lesson09,
 };
