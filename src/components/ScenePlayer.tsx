@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { AI_VOICES, getNarrator, useNarratorState, type VoiceChoice } from "@/lib/narrator";
 
 // An animated, step-by-step walkthrough shown at the top of a lesson.
 // Each lesson supplies its scenes (text) and a Stage (an SVG drawing that
@@ -62,6 +63,9 @@ export function ScenePlayer({
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [voice, setVoice] = useState(false);
+  const [voiceChoice, setVoiceChoice] = useState<VoiceChoice>("F1");
+  const narr = useNarratorState();
+  const useAi = voice && voiceChoice !== "browser" && narr.status !== "error";
   const [captions, setCaptions] = useState(true);
   const reduced = useReducedMotion();
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -85,33 +89,53 @@ export function ScenePlayer({
 
   // Narration and guided (auto-advance) mode.
   useEffect(() => {
+    let cancelled = false;
     if (advanceTimer.current) clearTimeout(advanceTimer.current);
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
     synth?.cancel();
+    getNarrator().stop();
     const next = () => {
-      if (!playing) return;
+      if (cancelled || !playing) return;
       if (index < last) advanceTimer.current = setTimeout(() => go(index + 1), 900);
       else setPlaying(false);
     };
-    if (voice && synth) {
+    if (voice && useAi) {
+      // Hugging Face voice, generated in the browser. If it fails, the error state
+      // switches useAi off and this effect re-runs with the browser voice.
+      getNarrator()
+        .speak(scene.narration, voiceChoice)
+        .then(next)
+        .catch(() => {});
+    } else if (voice && synth) {
       const u = new SpeechSynthesisUtterance(scene.narration);
-      u.rate = 1;
       u.onend = next;
       synth.speak(u);
     } else if (playing) {
       const words = scene.narration.split(/\s+/).length;
-      advanceTimer.current = setTimeout(() => go(index + 1 > last ? last : index + 1), Math.max(6000, words * 380));
-      if (index === last) {
-        if (advanceTimer.current) clearTimeout(advanceTimer.current);
-        advanceTimer.current = setTimeout(() => setPlaying(false), 6000);
-      }
+      advanceTimer.current = setTimeout(
+        () => (index < last ? go(index + 1) : setPlaying(false)),
+        Math.max(6000, words * 380),
+      );
     }
     return () => {
+      cancelled = true;
       if (advanceTimer.current) clearTimeout(advanceTimer.current);
     };
-  }, [index, playing, voice, scene.narration, last, go]);
+  }, [index, playing, voice, useAi, voiceChoice, scene.narration, last, go]);
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(
+    () => () => {
+      window.speechSynthesis?.cancel();
+      getNarrator().stop();
+    },
+    [],
+  );
+
+  const toggleVoice = () => {
+    const on = !voice;
+    if (on && voiceChoice !== "browser") getNarrator().unlock();
+    setVoice(on);
+  };
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowRight") go(index + 1);
@@ -230,13 +254,32 @@ export function ScenePlayer({
           </button>
           <button
             type="button"
-            onClick={() => setVoice((v) => !v)}
+            onClick={toggleVoice}
             aria-pressed={voice}
             className={`ctrl-btn ${voice ? "border-accent-300 bg-accent-50 text-accent-700" : ""}`}
-            title="Read each scene aloud with your browser's voice"
+            title="Read each scene aloud"
           >
             {voice ? "🔊 Voice on" : "🔈 Voice off"}
           </button>
+          {voice && (
+            <select
+              value={voiceChoice}
+              onChange={(e) => {
+                const v = e.target.value as VoiceChoice;
+                if (v !== "browser") getNarrator().unlock();
+                setVoiceChoice(v);
+              }}
+              aria-label="Narrator voice"
+              className="ctrl-btn pr-2"
+            >
+              {AI_VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  🤗 {v.label}
+                </option>
+              ))}
+              <option value="browser">Browser voice</option>
+            </select>
+          )}
           <button
             type="button"
             onClick={() => setCaptions((c) => !c)}
@@ -255,6 +298,18 @@ export function ScenePlayer({
             Next →
           </button>
         </div>
+        {voice && voiceChoice !== "browser" && (narr.status === "loading" || narr.status === "error") && (
+          <p className="border-t border-slate-100 px-5 py-2 text-xs text-slate-500" aria-live="polite">
+            {narr.status === "loading" ? (
+              <>
+                Loading the Hugging Face voice (Supertonic, runs in your browser)… {narr.progress}%
+                <span className="text-slate-400"> · one-time download, cached afterwards</span>
+              </>
+            ) : (
+              <>The AI voice couldn’t start on this device, so your browser’s voice is reading instead.</>
+            )}
+          </p>
+        )}
       </div>
 
       {/* Explain panel */}

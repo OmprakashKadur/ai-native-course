@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ReadCheckbox, ReadProgress } from "@/components/ReadToggle";
-import { allLessons, getTrack, levelColor, tracks, type Lesson, type ModuleGroup } from "@/lib/lessons";
+import { ReadCheckbox } from "@/components/ReadToggle";
+import { allLessons, getTrack, levelColor, tracks, type Lesson, type ModuleGroup, type Track } from "@/lib/lessons";
 import { useReadProgress } from "@/lib/progress";
-
 
 export function SidebarNav() {
   const pathname = usePathname();
@@ -93,47 +92,7 @@ function NavList({ pathname }: { pathname: string }) {
           </>
         ) : (
           <>
-            <div>
-              <p className="mb-2 px-2 font-mono text-[11px] font-medium tracking-widest text-slate-500 uppercase">
-                Tracks
-              </p>
-              <div role="tablist" aria-label="Tracks" className="grid grid-cols-3 gap-1.5">
-                {tracks.map((t) => {
-                  const selected = t.id === track.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      title={t.name}
-                      onClick={() => setPicked({ id: t.id, path: pathname })}
-                      className={`flex flex-col items-center gap-0.5 rounded-lg border px-1 py-2 text-center text-[11.5px] leading-tight transition-colors ${
-                        selected
-                          ? "border-accent-300 bg-accent-50 font-semibold text-accent-700 shadow-sm"
-                          : "border-slate-200 bg-white/60 text-slate-600 hover:border-slate-300 hover:bg-white"
-                      }`}
-                    >
-                      <span aria-hidden className="text-base">
-                        {t.icon}
-                      </span>
-                      {t.short}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white/70 px-3 py-3">
-              <p className="font-display text-[15px] font-bold text-slate-900">
-                <span aria-hidden className="mr-1.5">
-                  {track.icon}
-                </span>
-                {track.name}
-              </p>
-              <p className="mt-0.5 mb-2.5 text-xs leading-5 text-slate-500">{track.tagline}</p>
-              <ReadProgress slugs={track.lessons.map((l) => l.slug)} compact label="Progress" />
-            </div>
+            <TrackPicker current={track} onPick={(id) => setPicked({ id, path: pathname })} />
 
             {track.levels.map((level) => (
               <section key={`${track.id}-${level.level}`}>
@@ -159,6 +118,82 @@ function NavList({ pathname }: { pathname: string }) {
         )}
       </div>
     </nav>
+  );
+}
+
+function TrackPicker({ current, onPick }: { current: Track; onPick: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const { readSlugs } = useReadProgress();
+  const readIn = (t: Track) => t.lessons.filter((l) => readSlugs.includes(l.slug)).length;
+  const done = readIn(current);
+  const pct = current.lessons.length ? (done / current.lessons.length) * 100 : 0;
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        title={current.tagline}
+        className="flex w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left hover:border-slate-300"
+      >
+        <span aria-hidden className="text-base leading-none">
+          {current.icon}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display text-[14px] leading-tight font-semibold text-slate-900">
+            {current.name}
+          </span>
+          <span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100">
+            <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />
+          </span>
+        </span>
+        <span className="font-mono text-[10.5px] text-slate-400 tabular-nums">
+          {done}/{current.lessons.length}
+        </span>
+        <svg
+          aria-hidden
+          viewBox="0 0 16 16"
+          className={`h-3 w-3 shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
+        >
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          aria-label="Tracks"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-[60vh] overflow-y-auto rounded-lg border border-slate-200 bg-white p-1 shadow-lg"
+        >
+          {tracks.map((t) => {
+            const selected = t.id === current.id;
+            return (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    onPick(t.id);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] ${
+                    selected ? "bg-accent-50 font-semibold text-accent-700" : "text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <span aria-hidden>{t.icon}</span>
+                  <span className="flex-1">{t.name}</span>
+                  <span className="font-mono text-[10.5px] text-slate-400 tabular-nums">
+                    {readIn(t)}/{t.lessons.length}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 
