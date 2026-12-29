@@ -9,6 +9,7 @@ import Walk07 from "./07-pretraining-instruction-tuning-rlhf";
 import Walk08 from "./08-sampling-temperature-top-p-top-k";
 import Walk09 from "./09-hallucinations-and-why-they-happen";
 import Walk10 from "./10-reasoning-extended-thinking-models";
+import Walk11 from "./11-multimodal-models";
 
 // slug -> animated walkthrough shown at the top of the lesson page.
 export const walkthroughs: Record<string, ComponentType> = {
@@ -22,4 +23,5 @@ export const walkthroughs: Record<string, ComponentType> = {
   "sampling-temperature-top-p-top-k": Walk08,
   "hallucinations-and-why-they-happen": Walk09,
   "reasoning-extended-thinking-models": Walk10,
+  "multimodal-models": Walk11,
 };

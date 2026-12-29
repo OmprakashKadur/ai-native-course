@@ -117,4 +117,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "How LLMs Work",
     item: "Reasoning / extended-thinking models",
   },
+  {
+    slug: "multimodal-models",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Multimodal models (vision, audio)",
+  },
 ];
