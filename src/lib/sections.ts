@@ -93,4 +93,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "How LLMs Work",
     item: "Tokenization (BPE), tokens & context windows",
   },
+  {
+    slug: "pretraining-instruction-tuning-rlhf-rlaif-dpo",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Pretraining, instruction tuning, RLHF/RLAIF/DPO",
+  },
 ];
