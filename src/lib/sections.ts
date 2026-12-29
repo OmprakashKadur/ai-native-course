@@ -99,4 +99,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "How LLMs Work",
     item: "Pretraining, instruction tuning, RLHF/RLAIF/DPO",
   },
+  {
+    slug: "sampling-temperature-top-p-top-k",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Sampling: temperature, top-p, top-k",
+  },
 ];
