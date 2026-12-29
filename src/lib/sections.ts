@@ -87,4 +87,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "The Web Request Lifecycle",
     item: "What happens when you type a URL (DNS → TCP → TLS → HTTP → render)",
   },
+  {
+    slug: "tokenization-tokens-and-context-windows",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Tokenization (BPE), tokens & context windows",
+  },
 ];

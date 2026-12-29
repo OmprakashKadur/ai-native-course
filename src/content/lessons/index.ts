@@ -4,6 +4,7 @@ import Lesson02 from "./02-neural-networks";
 import Lesson03 from "./03-training-vs-inference";
 import Lesson04 from "./04-loss-and-gradient-descent";
 import Lesson05 from "./05-what-happens-when-you-type-a-url";
+import Lesson06 from "./06-tokenization-tokens-and-context-windows";
 
 // slug -> page content. Slugs must match lessonPlacements in src/lib/sections.ts.
 export const lessonContent: Record<string, ComponentType> = {
@@ -12,4 +13,5 @@ export const lessonContent: Record<string, ComponentType> = {
   "training-vs-inference": Lesson03,
   "loss-and-gradient-descent": Lesson04,
   "what-happens-when-you-type-a-url": Lesson05,
+  "tokenization-tokens-and-context-windows": Lesson06,
 };
