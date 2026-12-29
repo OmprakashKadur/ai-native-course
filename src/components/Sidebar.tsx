@@ -4,7 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ReadCheckbox } from "@/components/ReadToggle";
-import { allLessons, getTrack, lessonOrder, tracks, type Lesson, type ModuleGroup, type Track } from "@/lib/lessons";
+import {
+  allLessons,
+  getTrack,
+  lessonOrder,
+  publishedLessons,
+  tracks,
+  type Lesson,
+  type ModuleGroup,
+  type Track,
+} from "@/lib/lessons";
 import { useReadProgress } from "@/lib/progress";
 
 export function SidebarNav() {
@@ -51,6 +60,7 @@ function NavList({ pathname }: { pathname: string }) {
 
   return (
     <nav aria-label="Course contents" className="flex flex-col gap-4">
+      <OverallProgress />
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -300,6 +310,36 @@ function Module({
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+// Overall progress across every section, shown at the top of the sidebar.
+function OverallProgress() {
+  const { readSlugs } = useReadProgress();
+  const read = new Set(readSlugs);
+  const total = allLessons.length;
+  const done = allLessons.filter((l) => read.has(l.slug)).length;
+  const lessonsDone = publishedLessons.filter((l) => read.has(l.slug)).length;
+  const pct = total ? (done / total) * 100 : 0;
+  return (
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2.5">
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="font-mono text-[10.5px] font-medium tracking-widest text-slate-500 uppercase">Completed</span>
+        <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+          {pct < 10 && pct > 0 ? pct.toFixed(1) : Math.round(pct)}%
+        </span>
+      </div>
+      <p className="mt-0.5 text-[13px] text-slate-600">
+        <span className="font-display text-xl font-bold text-slate-900 tabular-nums">{done}</span>
+        <span className="text-slate-400"> / {total} topics</span>
+      </p>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="mt-1.5 text-[11.5px] text-slate-500">
+        {lessonsDone} of {publishedLessons.length} written lessons read
+      </p>
     </div>
   );
 }
