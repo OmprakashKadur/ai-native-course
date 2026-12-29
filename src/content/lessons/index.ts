@@ -10,6 +10,7 @@ import Lesson08 from "./08-sampling-temperature-top-p-top-k";
 import Lesson09 from "./09-hallucinations-and-why-they-happen";
 import Lesson10 from "./10-reasoning-extended-thinking-models";
 import Lesson11 from "./11-multimodal-models";
+import Lesson12 from "./12-model-landscape";
 
 // slug -> page content. Slugs must match lessonPlacements in src/lib/sections.ts.
 export const lessonContent: Record<string, ComponentType> = {
@@ -24,4 +25,5 @@ export const lessonContent: Record<string, ComponentType> = {
   "hallucinations-and-why-they-happen": Lesson09,
   "reasoning-extended-thinking-models": Lesson10,
   "multimodal-models": Lesson11,
+  "model-landscape": Lesson12,
 };

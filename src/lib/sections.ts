@@ -123,4 +123,10 @@ export const lessonPlacements: LessonPlacement[] = [
     group: "How LLMs Work",
     item: "Multimodal models (vision, audio)",
   },
+  {
+    slug: "model-landscape",
+    section: 27,
+    group: "How LLMs Work",
+    item: "Model landscape: Claude, GPT, Gemini, Llama, Mistral, Qwen, DeepSeek — strengths, pricing, licenses",
+  },
 ];
