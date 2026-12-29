@@ -81,4 +81,10 @@ export const lessonPlacements: LessonPlacement[] = [
     item: "Perceptron, layers, activation functions (ReLU, GELU, sigmoid, softmax)",
   },
   { slug: "loss-and-gradient-descent", section: 24, group: "Calculus", item: "Gradients, gradient descent" },
+  {
+    slug: "what-happens-when-you-type-a-url",
+    section: 2,
+    group: "The Web Request Lifecycle",
+    item: "What happens when you type a URL (DNS → TCP → TLS → HTTP → render)",
+  },
 ];

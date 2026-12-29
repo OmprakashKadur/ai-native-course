@@ -3,11 +3,13 @@ import Lesson01 from "./01-ai-ml-dl-genai";
 import Lesson02 from "./02-neural-networks";
 import Lesson03 from "./03-training-vs-inference";
 import Lesson04 from "./04-loss-and-gradient-descent";
+import Lesson05 from "./05-what-happens-when-you-type-a-url";
 
-// slug -> page content. Slugs must match src/lib/lessons.ts.
+// slug -> page content. Slugs must match lessonPlacements in src/lib/sections.ts.
 export const lessonContent: Record<string, ComponentType> = {
   "ai-ml-dl-genai": Lesson01,
   "neural-networks": Lesson02,
   "training-vs-inference": Lesson03,
   "loss-and-gradient-descent": Lesson04,
+  "what-happens-when-you-type-a-url": Lesson05,
 };
